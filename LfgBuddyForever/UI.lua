@@ -372,6 +372,22 @@ local function OpenRowMenu(row, e)
 			root:CreateButton(L["Invite"], function() M.Invite(e) end)
 		end
 		root:CreateButton(L["Copy name"], function() M.ShowCopyName(e.name) end)
+		if M.CanArmoryLookup and M.CanArmoryLookup() then
+			root:CreateButton(L["Armory"], function() M.ArmoryLookup(e.name, e.class, e.level) end)
+			-- a group: the other members too
+			if not e.isSolo and #e.members <= 10 then
+				root:CreateButton(L["Armory"] .. ": " .. L["compare the whole group"], function()
+					for _, m in ipairs(e.members) do
+						if m.name then M.ArmoryLookup(m.name, m.class, m.level, true) end
+					end
+				end)
+				for _, m in ipairs(e.members) do
+					if m.name and m.name ~= e.name then
+						root:CreateButton(L["Armory"] .. ": " .. m.name, function() M.ArmoryLookup(m.name, m.class, m.level) end)
+					end
+				end
+			end
+		end
 		if not e.hasSelf then
 			root:CreateButton(L["Hide this player"], function() M.HidePlayer(e.name) end)
 		end

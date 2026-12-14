@@ -250,6 +250,9 @@ local function CreateWhoRow(i)
 				root:CreateButton(L["Whisper"], function() M.Whisper(r.name) end)
 				root:CreateButton(M.InviteIsRequest() and L["Suggest Invite"] or L["Invite"], function() InviteName(r.name) end)
 				root:CreateButton(L["Add Friend"], function() AddFriend(r.name) end)
+				if M.CanArmoryLookup and M.CanArmoryLookup() then
+					root:CreateButton(L["Armory"], function() M.ArmoryLookup(r.name, r.classFile, r.level) end)
+				end
 			end)
 		end
 	end)

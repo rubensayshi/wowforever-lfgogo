@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>LfgBuddy armory</title>
+<style>
+	:root {
+		--bg: #14161a; --panel: #1c1f25; --line: #2c313a; --text: #e6e8eb; --dim: #8b93a1;
+		--accent: #33ccff; --ok: #5fd38d; --bad: #ff7a6b;
+		--q5: #ff8000; --q4: #a335ee; --q3: #0070dd; --q2: #1eff00; --q1: #9d9d9d;
+	}
+	* { box-sizing: border-box; }
+	body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, "Segoe UI", sans-serif; }
+	header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+		padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+	h1 { margin: 0; font-size: 15px; font-weight: 600; }
+	h1 span { color: var(--accent); }
+	.status { color: var(--dim); font-size: 12px; }
+	.dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--bad); }
+	.dot.ok { background: var(--ok); }
+	form { display: flex; gap: 6px; margin-left: auto; }
+	input, select { padding: 5px 8px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+	input { width: 190px; }
+	button { padding: 5px 10px; color: var(--text); background: var(--line); border: 0; border-radius: 4px; font: inherit; cursor: pointer; }
+	button:hover { background: #3a414d; }
+	a { color: var(--accent); text-decoration: none; }
+	a:hover { text-decoration: underline; }
+	#hint { padding: 60px 24px; color: var(--dim); text-align: center; }
+	#cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; padding: 14px 16px; align-items: start; }
+	.card { position: relative; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+	.card.new { border-color: var(--accent); }
+	.top { display: flex; gap: 10px; align-items: center; min-height: 44px; padding-right: 22px; }
+	.top img { width: 44px; height: 44px; border-radius: 4px; background: var(--bg); object-fit: cover; }
+	.name { font-size: 15px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+	.sub { color: var(--dim); font-size: 12px; }
+	.x { position: absolute; top: 6px; right: 6px; padding: 0 6px; color: var(--dim); background: none; font-size: 16px; line-height: 20px; }
+	.spec { margin-top: 8px; font-weight: 600; }
+	.spec small { color: var(--dim); font-weight: 400; }
+	.gear { padding-right: 22px; display: flex; align-items: baseline; gap: 12px; margin-top: 8px; }
+	.ilvl { font-size: 26px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+	.ilvl small { display: block; margin-top: 2px; color: var(--dim); font-size: 10px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; }
+	.q { display: flex; gap: 10px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+	.q span { text-align: center; }
+	.q small { display: block; color: var(--dim); font-size: 10px; font-weight: 400; }
+	.q5 { color: var(--q5); } .q4 { color: var(--q4); } .q3 { color: #4a9bff; } .q2 { color: var(--q2); } .q1 { color: var(--q1); }
+	.slots { display: flex; gap: 3px; margin-top: 8px; }
+	.slots i { flex: 1; height: 8px; border-radius: 2px; background: var(--q1); }
+	.slots i.b5 { background: var(--q5); } .slots i.b4 { background: var(--q4); } .slots i.b3 { background: var(--q3); } .slots i.b2 { background: var(--q2); }
+	.slots i.bare { opacity: .45; }
+	dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 10px 0 0; }
+	dt { color: var(--dim); }
+	dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; }
+	dd.one { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+	.links { position: absolute; top: 30px; right: 7px; display: flex; flex-direction: column; gap: 4px; }
+	.links a { width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 4px; color: var(--dim); font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+	.links a:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
+	.msg { margin-top: 10px; color: var(--dim); }
+	.msg.bad { color: var(--bad); }
+	.WARRIOR { color: #c79c6e; } .PALADIN { color: #f58cba; } .HUNTER { color: #abd473; } .ROGUE { color: #fff569; }
+	.PRIEST { color: #fff; } .SHAMAN { color: #2f8fff; } .MAGE { color: #69ccf0; } .WARLOCK { color: #9482c9; } .DRUID { color: #ff7d0a; }
+</style>
+</head>
+<body>
+<header>
+	<h1><span>LfgBuddy</span> armory</h1>
+	<div class="status"><span class="dot" id="dot"></span><span id="status">Connecting…</span></div>
+	<form id="search">
+		<select id="sort" title="Order of the cards">
+			<option value="recent">Newest first</option>
+			<option value="ilvl">Item level</option>
+			<option value="epics">Epics</option>
+			<option value="name">Name</option>
+		</select>
+		<input id="q" placeholder="Character name" autocomplete="off">
+		<button>Look up</button>
+		<button type="button" id="clear">Clear</button>
+	</form>
+</header>
+<div id="hint">Right-click a player in LfgBuddy and choose Armory.</div>
+<div id="cards"></div>
+<script>
+const $ = id => document.getElementById(id);
+let lookups = [], info = { log: {}, session: null }, connected = false, newest = null;
+
+function el(tag, props, ...kids) {
+	const n = Object.assign(document.createElement(tag), props || {});
+	n.append(...kids.flat(Infinity).filter(k => k !== null && k !== undefined && k !== false));
+	return n;
+}
+const fmt = n => (typeof n === "number" ? n.toLocaleString("en-US") : "–");
+
+function renderStatus() {
+	let text, ok = false;
+	if (!connected) text = "The companion is not running.";
+	else if (!info.log.found) text = "Log file not found: " + info.log.path;
+	else if (!info.session) { text = "Following the log. Waiting for the game."; ok = true; }
+	else { text = `${info.session.player} · ${info.session.realm || ""} (${(info.session.region || "?").toUpperCase()})`; ok = true; }
+	$("status").textContent = text;
+	$("dot").className = "dot" + (ok ? " ok" : "");
+}
+
+function card(l) {
+	const r = l.result, p = r && r.profile;
+	const cls = (p && p.classId) || l.class || "";
+	const remove = el("button", { className: "x", title: "Remove", textContent: "×" });
+	remove.onclick = () => fetch("/remove?id=" + l.id, { method: "POST" });
+	const kids = [remove];
+
+	const sub = p ? [`Level ${p.level}`, p.race, p.className].filter(Boolean).join(" ")
+		: [l.level && "Level " + l.level, l.region.toUpperCase()].filter(Boolean).join(" · ");
+	kids.push(el("div", { className: "top" },
+		p && p.avatar ? el("img", { src: p.avatar, alt: "", loading: "lazy" }) : null,
+		el("div", null,
+			el("div", { className: "name " + cls, textContent: p ? p.name : l.name }),
+			el("div", { className: "sub", textContent: sub }),
+			p && p.guild ? el("div", { className: "sub", textContent: `<${p.guild}>` }) : null)));
+
+	if (!r) {
+		kids.push(el("div", { className: "msg", textContent: "Reading the profile…" }));
+	} else if (!p) {
+		const why = r.error ? `wowf.io could not be read (${r.error}).`
+			: r.missing || r.status === 404 ? "No profile found on wowf.io." : `wowf.io answered ${r.status}.`;
+		kids.push(el("div", { className: "msg bad", textContent: why }));
+	} else {
+		if (p.talents) kids.push(el("div", { className: "spec" }, p.talents.main || "No talents", " ", el("small", { textContent: p.talents.split })));
+		const q = p.quality;
+		const pill = (n, c, label) => el("span", { className: c, title: label }, String(n), el("small", { textContent: label }));
+		kids.push(el("div", { className: "gear" },
+			el("div", { className: "ilvl" }, p.itemLevel === null ? "–" : p.itemLevel.toFixed(1), el("small", { textContent: "item level" })),
+			el("div", { className: "q" },
+				q.legendary ? pill(q.legendary, "q5", "legend.") : null,
+				pill(q.epic, "q4", "epic"), pill(q.rare, "q3", "blue"), pill(q.uncommon, "q2", "green"),
+				q.other ? pill(q.other, "q1", "other") : null)));
+		kids.push(el("div", { className: "slots" }, p.items.map(it => el("i", {
+			className: "b" + it.quality + (it.enchantable && !it.enchant ? " bare" : ""),
+			title: `${it.slot}: ${it.name} (${it.itemLevel})` + (it.enchant ? `\n${it.enchant}` : it.enchantable ? "\nnot enchanted" : ""),
+		}))));
+		const row = (k, v) => [el("dt", { textContent: k }), el("dd", null, v)];
+		const weapons = p.items.filter(it => /^(main|two)[- ]hand$/i.test(it.slot)).slice(0, 1);
+		kids.push(el("dl", null,
+			weapons.map(it => [el("dt", { textContent: "Weapon" }), el("dd", {
+				className: "one q" + it.quality, textContent: `${it.name} (${it.itemLevel})`,
+				title: `${it.name} (${it.itemLevel})\n` + (it.enchant || (it.enchantable ? "not enchanted" : "")),
+			})]),
+			row("Enchants", `${p.enchants.have} / ${p.enchants.of}`),
+			row("Health / mana", `${fmt(p.health)} / ${fmt(p.mana)}`)));
+	}
+	const link = (text, url) => el("a", { href: url, target: "_blank", rel: "noopener", textContent: text[0].toUpperCase(), title: "Open on " + text });
+	kids.push(el("div", { className: "links" }, l.links.map(k => link(k.site, k.url)), p && p.logs ? link("Logs", p.logs) : null));
+	return el("div", { className: "card" + (l.id === newest ? " new" : "") }, kids);
+}
+
+const sorters = {
+	recent: (a, b) => b.at - a.at,
+	ilvl: (a, b) => val(b, p => p.itemLevel) - val(a, p => p.itemLevel) || b.at - a.at,
+	epics: (a, b) => val(b, p => p.quality.epic + p.quality.legendary) - val(a, p => p.quality.epic + p.quality.legendary) || b.at - a.at,
+	name: (a, b) => a.name.localeCompare(b.name),
+};
+function val(l, get) { const p = l.result && l.result.profile; return p ? get(p) || 0 : -1; }
+
+function render() {
+	$("hint").hidden = lookups.length > 0;
+	$("cards").replaceChildren(...[...lookups].sort(sorters[$("sort").value]).map(card));
+}
+
+const es = new EventSource("/events");
+es.onopen = () => { connected = true; renderStatus(); };
+es.onerror = () => { connected = false; renderStatus(); };
+es.addEventListener("init", e => {
+	const d = JSON.parse(e.data);
+	info = d; lookups = d.lookups;
+	renderStatus(); render();
+});
+es.addEventListener("status", e => { info = JSON.parse(e.data); renderStatus(); });
+es.addEventListener("lookup", e => {
+	const d = JSON.parse(e.data);
+	lookups = [d.lookup, ...lookups.filter(x => x.id !== d.lookup.id && x.id !== d.replaces)];
+	newest = d.lookup.id;
+	render();
+});
+es.addEventListener("profile", e => {
+	const d = JSON.parse(e.data);
+	const l = lookups.find(x => x.id === d.id);
+	if (!l) return;
+	l.result = d.result; l.opened = d.opened;
+	render();
+});
+es.addEventListener("removed", e => {
+	const { id } = JSON.parse(e.data);
+	lookups = id === "all" ? [] : lookups.filter(x => String(x.id) !== id);
+	render();
+});
+
+$("sort").onchange = render;
+$("clear").onclick = () => fetch("/remove?id=all", { method: "POST" });
+$("search").onsubmit = e => {
+	e.preventDefault();
+	const name = $("q").value.trim();
+	if (!name) return;
+	const region = info.session && info.session.region || (lookups[0] && lookups[0].region) || "";
+	fetch(`/lookup?name=${encodeURIComponent(name)}&region=${encodeURIComponent(region)}`, { method: "POST" });
+	$("q").value = "";
+};
+renderStatus();
+</script>
+</body>
+</html>
