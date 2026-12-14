@@ -29,7 +29,8 @@ local DEFAULTS = {
 		classes = {},         -- [CLASSFILE] = true; empty means all classes
 		minLevel = nil,
 		maxLevel = nil,
-		playstyle = 0,        -- 0 means any
+		playstyles = {},      -- [playstyle] = true; empty means any style
+		nearby = false,       -- only listings near the dungeon they are for (Nearby.lua)
 		text = "",
 		hideDelisted = true,
 	},
@@ -387,7 +388,9 @@ function M.PassesFilters(e)
 	if f.minLevel and lvl and lvl < f.minLevel then return false end
 	if f.maxLevel and lvl and lvl > f.maxLevel then return false end
 
-	if f.playstyle and f.playstyle ~= 0 and e.playstyle ~= f.playstyle then return false end
+	if next(f.playstyles) and not f.playstyles[e.playstyle] then return false end
+
+	if f.nearby and M.IsNearby and not M.IsNearby(e) then return false end
 
 	if f.text and f.text ~= "" then
 		local needle = f.text:lower()
@@ -573,7 +576,8 @@ function M.ResetFilters()
 	for role in pairs(fl.roles) do fl.roles[role] = false end
 	wipe(fl.classes)
 	fl.minLevel, fl.maxLevel = nil, nil
-	fl.playstyle = 0
+	wipe(fl.playstyles)
+	fl.nearby = false
 	fl.text = ""
 	fl.hideDelisted = true
 end
@@ -584,7 +588,8 @@ function M.FiltersActive()
 	for _, on in pairs(fl.roles) do if on then return true end end
 	if next(fl.classes) then return true end
 	if fl.minLevel or fl.maxLevel then return true end
-	if (fl.playstyle or 0) ~= 0 then return true end
+	if next(fl.playstyles) then return true end
+	if fl.nearby then return true end
 	if (fl.text or "") ~= "" then return true end
 	return false
 end
@@ -805,6 +810,10 @@ ev:SetScript("OnEvent", function(_, event, arg1, arg2)
 		if arg1 == ADDON then
 			LfgBuddyDB = CopyDefaults(DEFAULTS, LfgBuddyDB)
 			M.db = LfgBuddyDB
+			-- the style filter used to hold a single playstyle (0 = any)
+			local oldStyle = M.db.filters.playstyle
+			if type(oldStyle) == "number" and oldStyle ~= 0 then M.db.filters.playstyles[oldStyle] = true end
+			M.db.filters.playstyle = nil
 			-- first run of v1.5.0: turn the old all-or-nothing switch into a language list
 			if M.db.languages == nil then
 				if M.db.allLanguages == false then

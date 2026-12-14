@@ -844,9 +844,11 @@ local function ClassFilterText()
 end
 
 local function StyleFilterText()
-	local s = M.db.filters.playstyle
-	if not s or s == 0 then return L["Any style"] end
-	return M.PlaystyleName(s)
+	local n, last = 0, nil
+	for style, on in pairs(M.db.filters.playstyles) do if on then n = n + 1; last = style end end
+	if n == 0 then return L["Any style"] end
+	if n == 1 then return M.PlaystyleName(last) end
+	return string.format(L["%d styles"], n)
 end
 
 function M.UpdateFilterBar()
@@ -862,6 +864,7 @@ function M.UpdateFilterBar()
 	end
 	f.classDD:SetText(ClassFilterText())
 	f.styleDD:SetText(StyleFilterText())
+	f.nearbyCheck:SetChecked(fl.nearby)
 	f.minLvl:SetText(fl.minLevel and tostring(fl.minLevel) or "")
 	f.maxLvl:SetText(fl.maxLevel and tostring(fl.maxLevel) or "")
 	if f.textBox:GetText() ~= (fl.text or "") then f.textBox:SetText(fl.text or "") end
@@ -947,12 +950,27 @@ local function BuildFilterBar(bar)
 	f.maxLvl:SetPoint("LEFT", dash, "RIGHT", 6, 0)
 
 	f.styleDD = M.Dropdown(bar, 100, function(root)
-		root:CreateRadio(L["Any style"], function() return (fl.playstyle or 0) == 0 end, function() fl.playstyle = 0; FiltersChanged() end)
+		root:CreateButton("|cffffd100" .. L["Any style"] .. "|r", function() wipe(fl.playstyles); FiltersChanged() end)
+		root:CreateDivider()
 		for _, v in ipairs(M.PLAYSTYLES) do
-			root:CreateRadio(M.PlaystyleName(v), function() return fl.playstyle == v end, function() fl.playstyle = v; FiltersChanged() end)
+			root:CreateCheckbox(M.PlaystyleName(v), function() return fl.playstyles[v] end, function()
+				fl.playstyles[v] = not fl.playstyles[v] or nil
+				FiltersChanged()
+			end)
 		end
 	end)
 	f.styleDD:SetPoint("LEFT", f.maxLvl, "RIGHT", 20, 0)
+
+	-- Nearby: only players and groups already close to the dungeon
+	f.nearbyCheck = M.Check(bar, L["Nearby"], function(v) fl.nearby = v; FiltersChanged() end)
+	f.nearbyCheck:SetPoint("LEFT", f.styleDD, "RIGHT", 18, 0)
+	f.nearbyCheck:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:SetText(L["Nearby"])
+		GameTooltip:AddLine(L["Only players and groups that are in the dungeon's zone, or one zone away from it."], 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	f.nearbyCheck:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 	f.textBox = CreateFrame("EditBox", nil, bar, "InputBoxTemplate")
 	f.textBox:SetHeight(18); f.textBox:SetAutoFocus(false)
@@ -974,7 +992,7 @@ local function BuildFilterBar(bar)
 	f.resetBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	-- Hide words: a list of words; listings mentioning any of them are hidden
 	local hw = M.Button(bar, L["Hide words"], 90, 22)
-	hw:SetPoint("LEFT", f.styleDD, "RIGHT", 20, 0)
+	hw:SetPoint("LEFT", f.nearbyCheck.label, "RIGHT", 14, -1)
 	f.hideWordsBtn = hw
 	local pop = CreateFrame("Frame", nil, f, "BackdropTemplate")
 	if not pop.SetBackdrop then Mixin(pop, BackdropTemplateMixin) end
