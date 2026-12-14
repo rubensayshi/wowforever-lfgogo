@@ -314,6 +314,56 @@ local function ShowEntryTooltip(row, e)
 	GameTooltip:Show()
 end
 
+-- Tiny window holding a player's name, selected and ready for Ctrl+C
+-- (addons can't write to the clipboard themselves).
+local copyPop
+function M.ShowCopyName(name)
+	if not copyPop then
+		local p = CreateFrame("Frame", "LfgBuddyCopyName", UIParent, "BackdropTemplate")
+		if not p.SetBackdrop then Mixin(p, BackdropTemplateMixin) end
+		M.Skin(p, "panel")
+		p:SetFrameStrata("FULLSCREEN_DIALOG")
+		p:SetSize(240, 58)
+		p:SetClampedToScreen(true)
+		p:EnableMouse(true)
+		p:Hide()
+		p.label = M.Label(p, L["Press Ctrl+C to copy"], "GameFontHighlightSmall")
+		p.label:SetPoint("TOPLEFT", 10, -8)
+		local close = CreateFrame("Button", nil, p, "UIPanelCloseButton")
+		close:SetSize(22, 22); close:SetPoint("TOPRIGHT", 0, 0)
+		local eb = CreateFrame("EditBox", nil, p, "InputBoxTemplate")
+		eb:SetAutoFocus(false)
+		eb:SetHeight(20)
+		eb:SetPoint("BOTTOMLEFT", 14, 10); eb:SetPoint("BOTTOMRIGHT", -10, 10)
+		-- keep the name intact and selected whatever gets typed
+		eb:SetScript("OnTextChanged", function(self, user)
+			if user then self:SetText(p.name or ""); self:HighlightText() end
+		end)
+		eb:SetScript("OnKeyDown", function(self, key)
+			if key == "C" and (IsControlKeyDown() or (IsMetaKeyDown and IsMetaKeyDown())) then
+				-- let the copy happen first, then get out of the way
+				C_Timer.After(0.1, function() p:Hide() end)
+			end
+		end)
+		eb:SetScript("OnEnterPressed", function() p:Hide() end)
+		eb:SetScript("OnEscapePressed", function() p:Hide() end)
+		p.edit = eb
+		if UISpecialFrames then tinsert(UISpecialFrames, "LfgBuddyCopyName") end
+		copyPop = p
+	end
+	local p = copyPop
+	p.name = name or ""
+	local x, y = GetCursorPosition()
+	local s = UIParent:GetEffectiveScale()
+	p:ClearAllPoints()
+	p:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / s, y / s)
+	p:Show()
+	p.edit:SetText(p.name)
+	p.edit:SetCursorPosition(0)
+	p.edit:SetFocus()
+	p.edit:HighlightText()
+end
+
 local function OpenRowMenu(row, e)
 	M.ContextMenu(row, function(owner, root)
 		root:CreateTitle(e.name)
@@ -321,9 +371,7 @@ local function OpenRowMenu(row, e)
 		if M.CanInvite(e) then
 			root:CreateButton(L["Invite"], function() M.Invite(e) end)
 		end
-		root:CreateButton(L["Who is this?"], function()
-			if C_FriendList and C_FriendList.SendWho then C_FriendList.SendWho('n-"' .. e.name .. '"') end
-		end)
+		root:CreateButton(L["Copy name"], function() M.ShowCopyName(e.name) end)
 		if not e.hasSelf then
 			root:CreateButton(L["Hide this player"], function() M.HidePlayer(e.name) end)
 		end
