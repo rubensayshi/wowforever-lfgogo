@@ -59,6 +59,14 @@ local function DistanceLine(tip, e)
 	tip:AddLine(text, ns.Nearby.RGB(d))
 end
 
+-- every member of a group to the companion page, side by side (no browser
+-- tab per member)
+local function LookupGroup(e)
+	for _, mem in ipairs(e.members) do
+		if mem.name then ns.Export.Lookup(mem.name, mem.class, mem.level, true) end
+	end
+end
+
 local function EntryTooltip(row, e)
 	local tip = GameTooltip
 	tip:SetOwner(row, "ANCHOR_RIGHT")
@@ -181,11 +189,7 @@ local function RowMenu(row, e)
 		if ns.Export.CanLookup() then
 			m:Item(L["Armory"], function() ns.Export.Lookup(e.name, e.class, e.level) end)
 			if not e.isSolo and #e.members <= 10 then
-				m:Item(L["Armory"] .. ": " .. L["compare the whole group"], function()
-					for _, mem in ipairs(e.members) do
-						if mem.name then ns.Export.Lookup(mem.name, mem.class, mem.level, true) end
-					end
-				end)
+				m:Item(L["Armory"] .. ": " .. L["compare the whole group"], function() LookupGroup(e) end)
 				for _, mem in ipairs(e.members) do
 					if mem.name and mem.name ~= e.name then
 						m:Item(L["Armory"] .. ": " .. mem.name, function() ns.Export.Lookup(mem.name, mem.class, mem.level) end)
@@ -294,7 +298,7 @@ local function NewRow(i)
 			if not e then return end
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:AddLine(string.format(title, e.name), 1, 0.82, 0)
-			GameTooltip:AddLine(body, 1, 1, 1, true)
+			GameTooltip:AddLine(type(body) == "function" and body(e) or body, 1, 1, 1, true)
 			GameTooltip:Show()
 		end)
 		b:SetScript("OnLeave", function(self)
@@ -307,8 +311,13 @@ local function NewRow(i)
 		return b
 	end
 	row.armory = NameButton("Interface\\Icons\\INV_Misc_Spyglass_02", L["Armory: %s"],
-		L["Opens this player in the companion app."],
-		function(e) ns.Export.Lookup(e.name, e.class, e.level) end)
+		function(e)
+			return e.isSolo and L["Opens this player in the companion app."]
+				or L["Sends the whole group to the companion app, side by side."]
+		end,
+		function(e)
+			if e.isSolo then ns.Export.Lookup(e.name, e.class, e.level) else LookupGroup(e) end
+		end)
 	row.armory.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 	row.hide = NameButton("Interface\\Buttons\\UI-GroupLoot-Pass-Up", L["Hide %s for 1 hour"],
 		L["They come back by themselves after an hour. Use Hide ~ at the bottom to hide them for good."],

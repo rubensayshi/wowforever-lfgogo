@@ -179,7 +179,7 @@ Headers in the old Who-list tab style (flat themes: a thin line under the label)
 Row clicks:
 
 - Left click selects, again deselects. Double left click whispers (not on your own listing).
-- Two small buttons at the right end of the Name column (fixed slots, so they line up): a spyglass (only when the log export can run) looks the leader up in the companion app, like the row menu's Armory ("Armory: <name>"); an X (not on your own row) hides the leader for an hour, like Hide 1h ("Hide <name> for 1 hour").
+- Two small buttons at the right end of the Name column (fixed slots, so they line up): a spyglass (only when the log export can run) looks a player up in the companion app, like the row menu's Armory, and for a group sends every member, like "Armory: compare the whole group" ("Armory: <name>"); an X (not on your own row) hides the leader for an hour, like Hide 1h ("Hide <name> for 1 hour").
 - Right click selects and opens the row menu: the name as title, Whisper, Invite (players only, not yourself, not delisted), Copy name, Check locations (groups) or Check location (players, not yourself) (2.7), Armory (when the log export can run), for groups of up to 10 "Armory: compare the whole group" and "Armory: <member>" per other member, "Hide for 1 hour", "Hide for good", Report....
 - A header row click collapses or expands that section.
 
