@@ -2,7 +2,7 @@
 
 This is the behaviour spec for LFGogo, our own rewrite of a Looking For Group window for WoW: Forever (classic-era client, `## Interface: 16001`).
 It describes what the window shows and does, not how any earlier addon was written.
-Screens of the reference behaviour are in `docs/screens/original/`, screens of LFGogo in `docs/screens/lfgogo/` (made with `tools/preview`).
+To see it, run the interactive preview in `preview/`, or render screenshots with `tools/preview/`.
 
 ## 1. Overview
 

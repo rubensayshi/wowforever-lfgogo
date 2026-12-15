@@ -21,7 +21,7 @@ Addon: no build, lint or tests. Copy the `LFGogo` folder into the game's `Interf
 
 Interactive preview: `cd preview && npm install && node server.js`, then http://localhost:8765 (the addon's real Lua in the browser, clickable, live reload; `node smoke.js` is a headless check with exit code 1 on a Lua error). See `preview/README.md`.
 
-Screenshot preview (needs `luajit` and Chrome): `node tools/preview/shoot.mjs LFGogo docs/screens/lfgogo [scene ...]` renders every scene to HTML + PNG; the same with `claude/docs/archive/LfgBuddyForever` (if you have it locally) gives the reference screens in `docs/screens/original/`.
+Screenshot preview (needs `luajit` and Chrome): `node tools/preview/shoot.mjs LFGogo docs/screens/lfgogo [scene ...]` renders every scene to HTML + PNG; the same with `claude/docs/archive/LfgBuddyForever` (if you have it locally) gives reference screens of the original. `docs/screens/` is git-ignored: renders are not committed.
 After a UI change, render it and look at the PNGs. `VERBOSE=1` lists undefined globals and methods the mock doesn't know.
 
 Companion, from `companion/` (`npm install` once):

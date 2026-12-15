@@ -6,7 +6,7 @@ In game: `/lfgo` (or `/lfgogo`), `/lfgo help` for the commands.
 LFGogo is our own rewrite of what LfgBuddy Forever v1.9.7 by Kotz does (https://www.curseforge.com/wow/addons/lfgbuddy-forever), written from the behaviour spec in `docs/SPEC.md`.
 The original's code is "All rights reserved", so it is not in this repository and not part of what we ship.
 
-Screens of both, made with the render mock in `tools/preview/`: `docs/screens/original/` and `docs/screens/lfgogo/` (open `index.html` in either).
+To look at the UI outside the game: `preview/` (interactive, in the browser) or `tools/preview/` (screenshots of fixed scenes).
 
 ## Companion app
 
