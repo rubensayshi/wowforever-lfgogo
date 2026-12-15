@@ -188,7 +188,8 @@ local function RowMenu(row, e)
 			end
 		end
 		if not e.hasSelf then
-			m:Item(L["Hide this player"], function() ns.Hide(e.name) end)
+			m:Item(L["Hide for 1 hour"], function() ns.Hide(e.name, ns.HIDE_HOUR) end)
+			m:Item(L["Hide for good"], function() ns.Hide(e.name) end)
 			m:Item(L["Report..."], function() ns.Blizz.StartReport(e) end)
 		end
 	end)
@@ -259,6 +260,42 @@ local function NewRow(i)
 	row.crown = Icon(row, 12)
 	row.crown:SetTexture("Interface\\GroupFrame\\UI-Group-LeaderIcon")
 	row.name = Cell(row, "GameFontNormal")
+	-- small buttons at the right of the name column: armory lookup, hide for an hour
+	local function NameButton(texture, title, body, onClick)
+		local b = CreateFrame("Button", nil, row)
+		b:SetSize(14, 14)
+		b.icon = b:CreateTexture(nil, "ARTWORK")
+		b.icon:SetAllPoints()
+		b.icon:SetTexture(texture)
+		b.icon:SetAlpha(0.75)
+		b:SetScript("OnEnter", function(self)
+			self.icon:SetAlpha(1)
+			local e = row.entry
+			if not e then return end
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:AddLine(string.format(title, e.name), 1, 0.82, 0)
+			GameTooltip:AddLine(body, 1, 1, 1, true)
+			GameTooltip:Show()
+		end)
+		b:SetScript("OnLeave", function(self)
+			self.icon:SetAlpha(0.75)
+			GameTooltip:Hide()
+		end)
+		b:SetScript("OnClick", function()
+			if row.entry then onClick(row.entry) end
+		end)
+		return b
+	end
+	row.armory = NameButton("Interface\\Icons\\INV_Misc_Spyglass_02", L["Armory: %s"],
+		L["Opens this player in the companion app."],
+		function(e) ns.Export.Lookup(e.name, e.class, e.level) end)
+	row.armory.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	row.hide = NameButton("Interface\\Buttons\\UI-GroupLoot-Pass-Up", L["Hide %s for 1 hour"],
+		L["They come back by themselves after an hour. Use Hide ~ at the bottom to hide them for good."],
+		function(e)
+			if e.id == selectedID then selectedID = nil end
+			ns.Hide(e.name, ns.HIDE_HOUR)
+		end)
 	row.level = Cell(row)
 	row.classIcon = Icon(row, 16)
 	row.className = Cell(row)
@@ -273,7 +310,7 @@ local function NewRow(i)
 	row.groupText = Cell(row)
 	row.style = Cell(row)
 	row.age = Cell(row, "GameFontDisableSmall")
-	row.entryParts = { row.crown, row.name, row.level, row.classIcon, row.className, row.activity, row.zone,
+	row.entryParts = { row.crown, row.name, row.armory, row.hide, row.level, row.classIcon, row.className, row.activity, row.zone,
 		row.groupText, row.style, row.age, row.sel }
 	PlaceRow(row)
 
@@ -336,17 +373,20 @@ local function DrawEntry(row, e, index)
 	row.sel:SetShown(e.id == selectedID)
 	local dim = e.delisted
 
-	-- name, with a crown for groups and little marks after it
+	-- name, with a crown for groups and little marks; small buttons on the right
+	local armory = ns.Export.CanLookup()
+	local hide = not e.hasSelf
+	local nameW = COL.name.cw - ((armory or hide) and 40 or 0)
 	row.name:ClearAllPoints()
 	if e.isSolo then
 		row.crown:Hide()
 		row.name:SetPoint("LEFT", COL.name.x, 0)
-		row.name:SetWidth(COL.name.cw)
 	else
 		row.crown:Show()
 		row.name:SetPoint("LEFT", row.crown, "RIGHT", 2, 0)
-		row.name:SetWidth(COL.name.cw - 14)
+		nameW = nameW - 14
 	end
+	row.name:SetWidth(nameW)
 	local marks = ""
 	if e.numFriends > 0 then marks = marks .. " |TInterface\\FriendsFrame\\UI-Toast-FriendOnlineIcon:14:14|t" end
 	if e.numGuild > 0 then marks = marks .. " |TInterface\\GossipFrame\\TabardGossipIcon:13:13|t" end
@@ -354,6 +394,15 @@ local function DrawEntry(row, e, index)
 	row.name:SetText(e.name .. (e.hasSelf and (" " .. ns.Color(L["(you)"], 0.4, 1, 0.4)) or "") .. marks)
 	if dim then row.name:SetTextColor(0.4, 0.4, 0.4) else row.name:SetTextColor(ns.ClassRGB(e.class)) end
 	row.name:Show()
+	-- buttons sit at the right end of the name column, each in its own slot
+	-- so they line up from row to row
+	local right = COL.name.x + COL.name.cw - 6
+	row.armory:ClearAllPoints()
+	row.armory:SetPoint("RIGHT", row, "LEFT", right - 16, 0)
+	row.armory:SetShown(armory)
+	row.hide:ClearAllPoints()
+	row.hide:SetPoint("RIGHT", row, "LEFT", right, 0)
+	row.hide:SetShown(hide)
 
 	local lvl = e.level or e.avgLevel
 	row.level:SetText(lvl and tostring(lvl) or "")
@@ -950,6 +999,7 @@ function Finder.UpdateButtons()
 	f.inviteBtn:SetEnabled(ns.CanInvite(e))
 	f.inviteBtn:SetText(ns.InviteLabel())
 	f.hideBtn:SetEnabled(other)
+	f.hideForeverBtn:SetEnabled(other)
 end
 
 function Finder.UpdateHidden()
@@ -962,7 +1012,12 @@ local function HiddenMenu(owner)
 	ns.Menu.Open(owner, function(m)
 		local names = ns.HiddenList()
 		m:Title(L["Click a name to show it again"])
-		for _, name in ipairs(names) do m:Item(name, function() ns.Unhide(name) end) end
+		for _, name in ipairs(names) do
+			local left = ns.HiddenLeft(name)
+			local label = name
+			if type(left) == "number" then label = name .. "  " .. ns.Grey(string.format(L["(%s left)"], ns.Age(left))) end
+			m:Item(label, function() ns.Unhide(name) end)
+		end
 		if #names > 1 then
 			m:Line()
 			m:Item(ns.Gold(L["Show everyone"]), ns.UnhideAll)
@@ -1002,18 +1057,25 @@ local function BuildBottom()
 	UI.Tip(f.inviteBtn, function() return ns.InviteAsks() and L["Suggest Invite"] or nil end,
 		L["You're not the group leader, so this asks your leader to invite the player."])
 
-	f.hideBtn = UI.Button(page, L["Hide"], 60, 24)
-	f.hideBtn:SetPoint("LEFT", f.inviteBtn, "RIGHT", 4, 0)
-	f.hideBtn:SetScript("OnClick", function()
+	local function HideSelected(seconds)
 		local e = Finder.Selected()
 		if e then
 			selectedID = nil
-			ns.Hide(e.name)
+			ns.Hide(e.name, seconds)
 		end
-	end)
+	end
+	f.hideBtn = UI.Button(page, L["Hide 1h"], 60, 24)
+	f.hideBtn:SetPoint("LEFT", f.inviteBtn, "RIGHT", 4, 0)
+	f.hideBtn:SetScript("OnClick", function() HideSelected(ns.HIDE_HOUR) end)
+	UI.Tip(f.hideBtn, L["Hide 1h"], L["Hides the selected player for an hour."])
+
+	f.hideForeverBtn = UI.Button(page, L["Hide ~"], 56, 24)
+	f.hideForeverBtn:SetPoint("LEFT", f.hideBtn, "RIGHT", 4, 0)
+	f.hideForeverBtn:SetScript("OnClick", function() HideSelected(nil) end)
+	UI.Tip(f.hideForeverBtn, L["Hide ~"], L["Hides the selected player for good, until you bring them back with the Hidden button."])
 
 	f.hiddenBtn = UI.Button(page, string.format(L["Hidden (%d)"], 0), 92, 24)
-	f.hiddenBtn:SetPoint("LEFT", f.hideBtn, "RIGHT", 4, 0)
+	f.hiddenBtn:SetPoint("LEFT", f.hideForeverBtn, "RIGHT", 4, 0)
 	f.hiddenBtn:SetScript("OnClick", function(self) HiddenMenu(self) end)
 	UI.Tip(f.hiddenBtn, L["Players you hid"], L["Click to see them and bring someone back."])
 

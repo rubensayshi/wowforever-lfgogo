@@ -52,7 +52,7 @@ After a search, every result id from `C_LFGList.GetFilteredSearchResults()` beco
 
 A listing that has you in it always shows. Otherwise, it is hidden when any of these holds:
 
-1. its leader is on your hidden-players list;
+1. its leader is on your hidden-players list (hidden for good, or for an hour that has not run out yet);
 2. its description or leader name contains one of your hide words (case-insensitive, part of a word counts);
 3. it is delisted and "hide delisted" is on (always on, there is no control for it);
 4. it is a player and Players is off, or a group and Groups is off;
@@ -167,7 +167,8 @@ Headers in the old Who-list tab style, gold text, white with a sort arrow on the
 Row clicks:
 
 - Left click selects, again deselects. Double left click whispers (not on your own listing).
-- Right click selects and opens the row menu: the name as title, Whisper, Invite (players only, not yourself, not delisted), Copy name, Armory (when the log export can run), for groups of up to 10 "Armory: compare the whole group" and "Armory: <member>" per other member, Hide this player, Report....
+- Two small buttons at the right end of the Name column (fixed slots, so they line up): a spyglass (only when the log export can run) looks the leader up in the companion app, like the row menu's Armory ("Armory: <name>"); an X (not on your own row) hides the leader for an hour, like Hide 1h ("Hide <name> for 1 hour").
+- Right click selects and opens the row menu: the name as title, Whisper, Invite (players only, not yourself, not delisted), Copy name, Armory (when the log export can run), for groups of up to 10 "Armory: compare the whole group" and "Armory: <member>" per other member, "Hide for 1 hour", "Hide for good", Report....
 - A header row click collapses or expands that section.
 
 Row tooltip (to the right of the row):
@@ -186,8 +187,9 @@ Left to right, all working on the selected row:
 - **Send Message**: opens a whisper to them.
 - **Send Saved Message**: whispers your saved message (3.7) at once and prints what was sent; disabled when none is saved. Tooltip shows the message, or how to set it.
 - **Group Invite**: invites a selected player (not groups). When you are in a group without lead or assist it reads **Suggest Invite** and the tooltip explains the leader gets asked.
-- **Hide**: hides the selected leader for good.
-- **Hidden (N)**: menu of hidden names, click one to bring it back; "Show everyone" when there are two or more. Disabled at 0.
+- **Hide 1h**: hides the selected leader for an hour; they come back by themselves when it runs out (also across reloads).
+- **Hide ~**: hides the selected leader for good.
+- **Hidden (N)**: menu of hidden names (timed ones with "(42m left)" in grey), click one to bring it back; "Show everyone" when there are two or more. Disabled at 0.
 - A count line: "N groups, M players" plus "(K filtered)" in grey.
 - **Blizzard UI** button, bottom right: opens Blizzard's own window once (see 6).
 - Resize grip in the bottom-right corner ("Drag to resize").
@@ -296,7 +298,7 @@ Unchanged from the existing companion protocol, so `companion/` keeps working.
 | `hideWords`                 | `""`                                            |
 | `languages`                 | all languages, set on first load                |
 | `category`, `activities`    | first category when the window opens, `{}`      |
-| `hidden`                    | `{}` (names)                                    |
+| `hidden`                    | `{}`: name = `true` (for good) or end `time()`  |
 | `contacted`                 | `{}` (whisper marks, 2.6)                       |
 | `whispers`                  | `{}` (saved message per `Name-Realm`)           |
 | `collapsed`                 | `{}` (`groups`, `players`)                      |

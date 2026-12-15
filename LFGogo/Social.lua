@@ -126,11 +126,41 @@ end
 -------------------------------------------------------------------------------
 -- Hidden players
 -------------------------------------------------------------------------------
-function ns.Hide(name)
+-- ns.db.hidden[name] = true (for good) or the time() it ends at
+ns.HIDE_HOUR = 3600
+
+-- hide a player; `seconds` for a while, nil for good
+function ns.Hide(name, seconds)
 	if not name then return end
-	ns.db.hidden[name] = true
-	ns.Print(string.format(L["%s is hidden. Use the Hidden button to bring them back."], name))
+	if seconds then
+		ns.db.hidden[name] = time() + seconds
+		ns.Print(string.format(L["%s is hidden for an hour. Use the Hidden button to bring them back sooner."], name))
+		-- show them again when it runs out, if the window is still up
+		C_Timer.After(seconds + 1, function()
+			if ns.HiddenLeft(name) == nil then ns.Emit("RESULTS") end
+		end)
+	else
+		ns.db.hidden[name] = true
+		ns.Print(string.format(L["%s is hidden. Use the Hidden button to bring them back."], name))
+	end
 	ns.Emit("RESULTS")
+end
+
+-- true when hidden for good, seconds left when hidden for a while, nil when
+-- not hidden (an entry that ran out is removed)
+function ns.HiddenLeft(name)
+	local v = name and ns.db.hidden[name]
+	if v == true then return true end
+	if type(v) == "number" then
+		local left = v - time()
+		if left > 0 then return left end
+		ns.db.hidden[name] = nil
+	end
+	return nil
+end
+
+function ns.IsHidden(name)
+	return ns.HiddenLeft(name) ~= nil
 end
 
 function ns.Unhide(name)
@@ -148,8 +178,10 @@ end
 
 function ns.HiddenList()
 	local out = {}
-	for name, on in pairs(ns.db.hidden) do
-		if on then out[#out + 1] = name end
+	local names = {}
+	for name in pairs(ns.db.hidden) do names[#names + 1] = name end
+	for _, name in ipairs(names) do
+		if ns.IsHidden(name) then out[#out + 1] = name end
 	end
 	table.sort(out)
 	return out

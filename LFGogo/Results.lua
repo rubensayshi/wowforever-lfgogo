@@ -200,7 +200,7 @@ end
 function Res.Passes(e)
 	if e.hasSelf then return true end
 	local f = ns.db.filters
-	if ns.db.hidden[e.name] then return false end
+	if ns.IsHidden(e.name) then return false end
 	if Res.WordHit(e) then return false end
 	if f.hideDelisted and e.delisted then return false end
 	if e.isSolo and not f.players then return false end
