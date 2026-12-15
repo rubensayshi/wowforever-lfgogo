@@ -33,7 +33,7 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { log_path: default_log_path(), auto_open: true, region: "us".into() }
+        Settings { log_path: default_log_path(), auto_open: false, region: "us".into() }
     }
 }
 

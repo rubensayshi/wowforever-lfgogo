@@ -197,7 +197,7 @@ function showSettings(show) {
 	$("settings").hidden = !show;
 	if (show) {
 		$("logPath").value = info.settings.logPath || "";
-		$("autoOpen").checked = info.settings.autoOpen !== false;
+		$("autoOpen").checked = info.settings.autoOpen === true;
 		$("region").value = info.settings.region || "us";
 	}
 }
