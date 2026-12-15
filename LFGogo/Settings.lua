@@ -147,7 +147,7 @@ local function Build()
 	y = y - 16
 	p.saved = InputLine(string.format(L["e.g. %s"], '"' .. L["Hi level 44 balance druid"] .. '"'),
 		function(text) ns.SetSavedMessage(text) end,
-		L["Saved message"], L["Send Saved Message whispers it to the selected player or group leader."])
+		L["Saved message"], L["Saved msg whispers it to the selected player or group leader."])
 	p.inviteOn = CheckLine(L["Whisper players when I invite them"],
 		L["Each invite you send from LFGogo also whispers them the message below."],
 		function(on) ns.db.inviteWhisper.on = on end)

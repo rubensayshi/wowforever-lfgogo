@@ -8,19 +8,18 @@ local UI, Act, Res = ns.UI, ns.Act, ns.Res
 local Finder = {}
 ns.Finder = Finder
 
-local ROW_H = 22
-local LIST_TOP, LIST_BOTTOM = 180, 46
+local ROW_H = 32
+local LIST_TOP, LIST_BOTTOM = 162, 46
 
 local COLUMNS = {
-	{ key = "name",     label = L["Name"],     w = 140, grow = 0.25 },
+	{ key = "name",     label = L["Name"],     w = 150, grow = 0.25 },
 	{ key = "level",    label = L["Lvl"],      w = 32 },
 	{ key = "class",    label = L["Class"],    w = 92 },
-	{ key = "role",     label = L["Roles"],    w = 84 },
+	{ key = "role",     label = L["Roles"],    w = 96 },
 	{ key = "activity", label = L["Activity"], w = 126, grow = 0.25 },
-	{ key = "zone",     label = L["Zone"],     w = 98 },
-	{ key = "members",  label = L["Group"],    w = 96 },
+	{ key = "members",  label = L["Group"],    w = 104 },
 	{ key = "style",    label = L["Style"],    w = 78 },
-	{ key = "note",     label = L["Note"],     w = 128, grow = 0.5, nosort = true },
+	{ key = "note",     label = L["Note"],     w = 200, grow = 0.5, nosort = true },
 }
 local COL = {}
 for _, c in ipairs(COLUMNS) do COL[c.key] = c end
@@ -225,14 +224,17 @@ local function PlaceRow(row)
 		obj:SetPoint("LEFT", COL[key].x + (dx or 0), 0)
 		if width then obj:SetWidth(width) end
 	end
-	at(row.crown, "name")
+	row.crown:ClearAllPoints()
+	row.crown:SetPoint("LEFT", COL.name.x, 7)
+	row.zone:ClearAllPoints()
+	row.zone:SetPoint("LEFT", COL.name.x, -8)
+	row.zone:SetWidth(COL.name.cw - 40)
 	at(row.level, "level", 0, COL.level.cw)
 	at(row.classIcon, "class")
 	row.className:SetWidth(COL.class.cw - 20)
-	for i, t in ipairs(row.roleIcons) do at(t, "role", (i - 1) * 16) end
+	for i, t in ipairs(row.roleIcons) do at(t, "role", (i - 1) * 19) end
 	at(row.activity, "activity", 0, COL.activity.cw)
-	at(row.zone, "zone", 0, COL.zone.cw)
-	for i, t in ipairs(row.slots) do at(t, "members", (i - 1) * 18) end
+	for i, t in ipairs(row.slots) do at(t, "members", (i - 1) * 20) end
 	at(row.groupText, "members", 0, COL.members.cw)
 	at(row.style, "style", 0, COL.style.cw)
 	at(row.note, "note", 0, COL.note.cw)
@@ -245,23 +247,34 @@ local function NewRow(i)
 	row:SetPoint("RIGHT", f.list, "RIGHT", -24, 0)
 	row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
+	-- soft hover glow, gold selection, faint stripes
 	local hl = row:CreateTexture(nil, "HIGHLIGHT")
-	hl:SetTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
-	hl:SetBlendMode("ADD"); hl:SetAllPoints(); hl:SetAlpha(0.5)
+	hl:SetAllPoints(); hl:SetColorTexture(1, 0.85, 0.45, 0.07)
 	row.sel = row:CreateTexture(nil, "BACKGROUND")
-	row.sel:SetTexture("Interface\\QuestFrame\\UI-QuestLogTitleHighlight")
-	row.sel:SetBlendMode("ADD"); row.sel:SetAllPoints()
-	row.sel:SetVertexColor(1, 0.82, 0, 0.45)
+	row.sel:SetAllPoints(); row.sel:SetColorTexture(1, 0.8, 0.3, 0.14)
+	row.selEdge = row:CreateTexture(nil, "BORDER")
+	row.selEdge:SetHeight(1); row.selEdge:SetPoint("BOTTOMLEFT"); row.selEdge:SetPoint("BOTTOMRIGHT")
+	row.selEdge:SetColorTexture(1, 0.82, 0.3, 0.5)
 	row.stripe = row:CreateTexture(nil, "BACKGROUND", nil, -1)
-	row.stripe:SetAllPoints(); row.stripe:SetColorTexture(1, 1, 1, 0.03)
+	row.stripe:SetAllPoints(); row.stripe:SetColorTexture(1, 1, 1, 0.022)
+	-- class-coloured edge on the left
+	row.edge = row:CreateTexture(nil, "ARTWORK")
+	row.edge:SetWidth(3); row.edge:SetPoint("TOPLEFT", 0, -3); row.edge:SetPoint("BOTTOMLEFT", 0, 3)
 
 	-- section header parts
 	row.bar = row:CreateTexture(nil, "BACKGROUND")
-	row.bar:SetAllPoints(); row.bar:SetColorTexture(0.35, 0.25, 0.08, 0.75)
+	row.bar:SetPoint("TOPLEFT", 0, -6); row.bar:SetPoint("BOTTOMRIGHT", 0, 2)
+	row.bar:SetColorTexture(1, 1, 1, 1)
+	row.badge = CreateFrame("Frame", nil, row)
+	row.badge.box = UI.Box(row.badge)
+	row.badge:SetSize(26, 14)
+	row.badge.text = UI.Text(row.badge, "", "GameFontHighlightSmall")
+	row.badge.text:SetPoint("CENTER", 0, 0)
 	row.toggle = Icon(row, 14)
-	row.toggle:SetPoint("LEFT", 4, 0)
+	row.toggle:SetPoint("LEFT", 4, -2)
 	row.headText = UI.Text(row, "", "GameFontNormal")
-	row.headText:SetPoint("LEFT", 22, 0)
+	row.headText:SetPoint("LEFT", 22, -2)
+	row.badge:SetPoint("LEFT", row.headText, "RIGHT", 6, 0)
 
 	-- entry parts
 	row.crown = Icon(row, 12)
@@ -303,20 +316,24 @@ local function NewRow(i)
 			if e.id == selectedID then selectedID = nil end
 			ns.Hide(e.name, ns.HIDE_HOUR)
 		end)
-	row.level = Cell(row)
-	row.classIcon = Icon(row, 16)
-	row.className = Cell(row)
+	row.level = Cell(row, "GameFontHighlight")
+	row.classIcon = Icon(row, 18)
+	row.className = Cell(row, "GameFontHighlight")
 	row.className:SetPoint("LEFT", row.classIcon, "RIGHT", 3, 0)
 	row.roleIcons, row.slots = {}, {}
 	for k = 1, 5 do
-		row.roleIcons[k] = Icon(row, 15)
-		row.slots[k] = Icon(row, 16)
+		row.roleIcons[k] = Icon(row, 18)
+		row.slots[k] = Icon(row, 18)
 	end
-	row.activity = Cell(row)
-	row.zone = Cell(row)
+	row.activity = Cell(row, "GameFontHighlight")
+	row.zone = Cell(row, "GameFontHighlightSmall")
 	row.groupText = Cell(row)
 	row.style = Cell(row)
 	row.note = Cell(row)
+	row.note:SetWordWrap(true)
+	row.note:SetMaxLines(2)
+	row.note:SetHeight(28)
+	row.note:SetJustifyV("MIDDLE")
 	row.entryParts = { row.crown, row.name, row.armory, row.hide, row.level, row.classIcon, row.className, row.activity, row.zone,
 		row.groupText, row.style, row.note, row.sel }
 	PlaceRow(row)
@@ -357,10 +374,18 @@ local function DrawHead(row, item)
 	ClearEntry(row)
 	row.entry, row.head = nil, item.head
 	row.stripe:Hide()
-	row.bar:Show(); row.toggle:Show(); row.headText:Show()
+	row.bar:Show(); row.toggle:Show(); row.headText:Show(); row.sel:Hide()
 	local closed = ns.db.collapsed[item.head]
 	row.toggle:SetTexture(closed and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up")
-	row.headText:SetText(item.label .. " " .. ns.Color("(" .. item.count .. ")", 0.67, 0.67, 0.67))
+	row.headText:SetText(item.label)
+	row.badge.text:SetText(item.count)
+	row.badge:SetWidth(math.max(20, (row.badge.text:GetStringWidth() or 8) + 10))
+	row.badge:Show()
+	-- the bar and badge take the theme's inset edge colour
+	local e = ns.Theme().insetEdge
+	row.bar:SetGradient("HORIZONTAL", CreateColor(e[1], e[2], e[3], 0.75), CreateColor(e[1], e[2], e[3], 0))
+	row.badge.box:Color({ e[1] * 0.35, e[2] * 0.35, e[3] * 0.35, 1 }, { math.min(1, e[1] * 2), math.min(1, e[2] * 2), math.min(1, e[3] * 2), 1 })
+	row.edge:Hide(); row.selEdge:Hide()
 end
 
 -- group members for the Group column: leader first, then tank, healer, damage
@@ -375,7 +400,13 @@ local function SlotOrder(members)
 end
 
 local function DrawEntry(row, e, index)
-	row.bar:Hide(); row.toggle:Hide(); row.headText:Hide()
+	row.bar:Hide(); row.toggle:Hide(); row.headText:Hide(); row.badge:Hide()
+	row.edge:Show()
+	if e.delisted then row.edge:SetColorTexture(0.35, 0.35, 0.35, 1) else
+		local cr, cg, cb = ns.ClassRGB(e.class)
+		row.edge:SetColorTexture(cr, cg, cb, 0.9)
+	end
+	row.selEdge:SetShown(e.id == selectedID)
 	row.head, row.entry = nil, e
 	row.stripe:SetShown(index % 2 == 0)
 	row.sel:SetShown(e.id == selectedID)
@@ -388,7 +419,7 @@ local function DrawEntry(row, e, index)
 	row.name:ClearAllPoints()
 	if e.isSolo then
 		row.crown:Hide()
-		row.name:SetPoint("LEFT", COL.name.x, 0)
+		row.name:SetPoint("LEFT", COL.name.x, 7)
 	else
 		row.crown:Show()
 		row.name:SetPoint("LEFT", row.crown, "RIGHT", 2, 0)
@@ -451,7 +482,7 @@ local function DrawEntry(row, e, index)
 		zone = tag .. " " .. zone
 	end
 	row.zone:SetText(zone)
-	if dim then row.zone:SetTextColor(0.4, 0.4, 0.4) else row.zone:SetTextColor(0.85, 0.85, 0.85) end
+	if dim then row.zone:SetTextColor(0.4, 0.4, 0.4) else row.zone:SetTextColor(0.6, 0.6, 0.6) end
 	row.zone:Show()
 
 	for k = 1, 5 do row.slots[k]:Hide() end
@@ -628,12 +659,22 @@ local function ActivityMenu(m)
 end
 
 local function BuildSearchBar()
-	f.catDD = UI.Dropdown(page, 150, CategoryMenu)
-	f.catDD:SetPoint("TOPLEFT", 74, -34)
-	f.actDD = UI.Dropdown(page, 200, ActivityMenu)
-	f.actDD:SetPoint("LEFT", f.catDD, "RIGHT", 30, 0)
-	f.searchBtn = UI.Button(page, L["Search"], 96, 24)
-	f.searchBtn:SetPoint("LEFT", f.actDD, "RIGHT", 24, 0)
+	f.catDD = UI.Dropdown(page, 130, CategoryMenu)
+	-- one framed header panel behind the search row and the filter rows
+	local head = UI.Panel(page, "well")
+	head:SetPoint("TOPLEFT", 16, -40)
+	head:SetPoint("TOPRIGHT", -16, -40)
+	head:SetHeight(96)
+	head:SetFrameLevel(page:GetFrameLevel())
+	local sep = head:CreateTexture(nil, "ARTWORK")
+	sep:SetColorTexture(1, 0.82, 0.3, 0.15)
+	sep:SetHeight(1); sep:SetPoint("TOPLEFT", 8, -34); sep:SetPoint("TOPRIGHT", -8, -34)
+	f.headPanel = head
+	f.catDD:SetPoint("TOPLEFT", 26, -47)
+	f.actDD = UI.Dropdown(page, 180, ActivityMenu)
+	f.actDD:SetPoint("LEFT", f.catDD, "RIGHT", 8, 0)
+	f.searchBtn = UI.Button(page, L["Search"], 80, 24)
+	f.searchBtn:SetPoint("LEFT", f.actDD, "RIGHT", 10, 0)
 	f.searchBtn:SetScript("OnClick", function(self)
 		Res.Search()
 		self:Disable()
@@ -642,7 +683,7 @@ local function BuildSearchBar()
 
 	f.status = UI.Text(page, "", "GameFontDisableSmall")
 	f.status:SetPoint("LEFT", f.searchBtn, "RIGHT", 10, 0)
-	f.status:SetPoint("RIGHT", page, "RIGHT", -100, 0)
+	f.status:SetWidth(96)
 	f.status:SetJustifyH("LEFT"); f.status:SetWordWrap(false)
 end
 
@@ -696,15 +737,14 @@ function Finder.UpdateListing()
 end
 
 local function BuildListingBar()
-	local bar = UI.Panel(page, "inset")
-	bar:SetPoint("TOPLEFT", 16, -64)
-	bar:SetPoint("TOPRIGHT", -16, -64)
-	bar:SetHeight(32)
+	-- your listing sits at the right end of the search row
+	local bar = CreateFrame("Frame", nil, page)
+	bar:SetPoint("LEFT", f.status, "RIGHT", 8, 0)
+	bar:SetPoint("RIGHT", page, "TOPRIGHT", -22, -58)
+	bar:SetHeight(26)
 	f.listingBar = bar
 	f.listingText = UI.Text(bar, "", "GameFontHighlight")
-	f.listingText:SetPoint("LEFT", 10, 0)
-	f.listingText:SetPoint("RIGHT", -230, 0)
-	f.listingText:SetJustifyH("LEFT"); f.listingText:SetWordWrap(false)
+	f.listingText:SetJustifyH("RIGHT"); f.listingText:SetWordWrap(false)
 
 	f.delistBtn = UI.Button(bar, L["Delist"], 80, 22)
 	f.delistBtn:SetPoint("RIGHT", -6, 0)
@@ -718,6 +758,8 @@ local function BuildListingBar()
 	f.listBtn = UI.Button(bar, L["List Myself"], 110, 22)
 	f.listBtn:SetPoint("RIGHT", f.delistBtn, "LEFT", -4, 0)
 	f.listBtn:SetScript("OnClick", function() ns.Editor.Toggle() end)
+	f.listingText:SetPoint("RIGHT", f.listBtn, "LEFT", -10, 0)
+	f.listingText:SetPoint("LEFT", 0, 0)
 end
 
 -------------------------------------------------------------------------------
@@ -825,8 +867,8 @@ end
 local function BuildFilterBar()
 	local fl = ns.db.filters
 	local bar = CreateFrame("Frame", nil, page)
-	bar:SetPoint("TOPLEFT", 16, -100)
-	bar:SetPoint("TOPRIGHT", -16, -100)
+	bar:SetPoint("TOPLEFT", 20, -77)
+	bar:SetPoint("TOPRIGHT", -20, -77)
 	bar:SetHeight(56)
 	f.filterBar = bar
 	local top = CreateFrame("Frame", nil, bar)
@@ -1036,14 +1078,14 @@ local function HiddenMenu(owner)
 end
 
 local function BuildBottom()
-	f.whisperBtn = UI.Button(page, L["Send Message"], 116, 24)
+	f.whisperBtn = UI.Button(page, L["Whisper"], 70, 24)
 	f.whisperBtn:SetPoint("BOTTOMLEFT", 18, 16)
 	f.whisperBtn:SetScript("OnClick", function()
 		local e = Finder.Selected()
 		if e then ns.Whisper(e.name) end
 	end)
 
-	f.savedBtn = UI.Button(page, L["Send Saved Message"], 150, 24)
+	f.savedBtn = UI.Button(page, L["Saved msg"], 76, 24)
 	f.savedBtn:SetPoint("LEFT", f.whisperBtn, "RIGHT", 4, 0)
 	f.savedBtn:SetMotionScriptsWhileDisabled(true)
 	f.savedBtn:SetScript("OnClick", function()
@@ -1058,7 +1100,7 @@ local function BuildBottom()
 		return '"' .. text .. '"'
 	end)
 
-	f.inviteBtn = UI.Button(page, L["Group Invite"], 106, 24)
+	f.inviteBtn = UI.Button(page, L["Invite"], 60, 24)
 	f.inviteBtn:SetPoint("LEFT", f.savedBtn, "RIGHT", 4, 0)
 	f.inviteBtn:SetScript("OnClick", function()
 		local e = Finder.Selected()
@@ -1084,7 +1126,7 @@ local function BuildBottom()
 	f.hideForeverBtn:SetScript("OnClick", function() HideSelected(nil) end)
 	UI.Tip(f.hideForeverBtn, L["Hide ~"], L["Hides the selected player for good, until you bring them back with the Hidden button."])
 
-	f.hiddenBtn = UI.Button(page, string.format(L["Hidden (%d)"], 0), 92, 24)
+	f.hiddenBtn = UI.Button(page, string.format(L["Hidden (%d)"], 0), 70, 24)
 	f.hiddenBtn:SetPoint("LEFT", f.hideForeverBtn, "RIGHT", 4, 0)
 	f.hiddenBtn:SetScript("OnClick", function(self) HiddenMenu(self) end)
 	UI.Tip(f.hiddenBtn, L["Players you hid"], L["Click to see them and bring someone back."])

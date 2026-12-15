@@ -57,8 +57,11 @@ local function BuildChrome()
 	plaque:SetSize(300, 64)
 	plaque:SetPoint("TOP", 0, 12)
 	ns.Skin(plaque, "plaque")
+	local bar = f:CreateTexture(nil, "BORDER")
+	bar:SetPoint("TOPLEFT", 1, -1); bar:SetPoint("TOPRIGHT", -1, -1); bar:SetHeight(36)
+	ns.Skin(bar, "titlebar")
 	f.title = UI.Text(top, L["Looking For Group"], "GameFontNormal")
-	f.title:SetPoint("TOP", plaque, "TOP", 0, -14)
+	f.title.lfgoPlaque, f.title.lfgoWindow = plaque, f
 	ns.Skin(f.title, "title")
 
 	f.closeBtn = CreateFrame("Button", nil, top, "UIPanelCloseButton")
@@ -82,8 +85,8 @@ local function BuildChrome()
 	f.eye = f:CreateTexture(nil, "ARTWORK")
 	f.eye:SetTexture("Interface\\LFGFrame\\LFG-Eye")
 	f.eye:SetTexCoord(0, 0.125, 0, 0.25)
-	f.eye:SetSize(36, 36)
-	f.eye:SetPoint("TOPLEFT", 16, -14)
+	f.eye:SetSize(28, 28)
+	f.eye:SetPoint("TOPLEFT", 16, -6)
 	f.eye:SetDesaturated(true)
 
 	-- a faint faction crest in the Horde and Alliance themes
@@ -117,8 +120,15 @@ local function BuildBottom()
 		UI.Tab(f, L["Group Finder"], function() Win.SelectTab(1) end),
 		UI.Tab(f, L["Who List"], function() Win.SelectTab(2) end),
 	}
-	f.tabs[1]:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 16, 6)
-	f.tabs[2]:SetPoint("LEFT", f.tabs[1], "RIGHT", -14, 0)
+	-- the old tab art overlaps, flat tabs sit side by side
+	local function PlaceTabs()
+		local flat = ns.Theme().flat
+		f.tabs[1]:ClearAllPoints(); f.tabs[2]:ClearAllPoints()
+		f.tabs[1]:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 16, flat and 1 or 6)
+		f.tabs[2]:SetPoint("LEFT", f.tabs[1], "RIGHT", flat and 4 or -14, 0)
+	end
+	PlaceTabs()
+	ns.Listen("THEME", PlaceTabs)
 end
 
 -- While the window is open, any key press may search again (the game only

@@ -22,7 +22,7 @@ function ns.InviteAsks()
 end
 
 function ns.InviteLabel()
-	return ns.InviteAsks() and L["Suggest Invite"] or L["Group Invite"]
+	return ns.InviteAsks() and L["Suggest"] or L["Invite"]
 end
 
 local function Send(text, name)

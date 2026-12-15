@@ -26,11 +26,60 @@ function UI.Tip(frame, title, body, anchor)
 	frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
--- the red panel button; it widens to fit its text
+-- A flat box drawn with plain textures: a fill and a 1 px edge. The flat
+-- themes draw buttons, dropdowns and tabs with it (Skin.lua).
+local function Box(f)
+	local box = { fill = f:CreateTexture(nil, "BACKGROUND", nil, -6), edges = {} }
+	box.fill:SetPoint("TOPLEFT", 1, -1); box.fill:SetPoint("BOTTOMRIGHT", -1, 1)
+	for k = 1, 4 do box.edges[k] = f:CreateTexture(nil, "BORDER", nil, -6) end
+	local top, bottom, left, right = unpack(box.edges)
+	top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT"); top:SetHeight(1)
+	bottom:SetPoint("BOTTOMLEFT"); bottom:SetPoint("BOTTOMRIGHT"); bottom:SetHeight(1)
+	left:SetPoint("TOPLEFT", 0, -1); left:SetPoint("BOTTOMLEFT", 0, 1); left:SetWidth(1)
+	right:SetPoint("TOPRIGHT", 0, -1); right:SetPoint("BOTTOMRIGHT", 0, 1); right:SetWidth(1)
+	function box:Color(bg, edge)
+		self.fill:SetColorTexture(bg[1], bg[2], bg[3], bg[4] or 1)
+		for _, e in ipairs(self.edges) do e:SetColorTexture(edge[1], edge[2], edge[3], edge[4] or 1) end
+	end
+	function box:SetShown(on)
+		self.fill:SetShown(on)
+		for _, e in ipairs(self.edges) do e:SetShown(on) end
+	end
+	-- move the box in from the frame's edges (a 26 px dropdown draws 22 px)
+	function box:Inset(x, y)
+		self.fill:SetPoint("TOPLEFT", x + 1, -y - 1); self.fill:SetPoint("BOTTOMRIGHT", -x - 1, y + 1)
+		top:SetPoint("TOPLEFT", x, -y); top:SetPoint("TOPRIGHT", -x, -y)
+		bottom:SetPoint("BOTTOMLEFT", x, y); bottom:SetPoint("BOTTOMRIGHT", -x, y)
+		left:SetPoint("TOPLEFT", x, -y - 1); left:SetPoint("BOTTOMLEFT", x, y + 1)
+		right:SetPoint("TOPRIGHT", -x, -y - 1); right:SetPoint("BOTTOMRIGHT", -x, y + 1)
+	end
+	return box
+end
+UI.Box = Box
+
+-- every texture a template made, so a flat theme can hide them
+local function TemplateArt(b)
+	local art = {}
+	for _, r in ipairs({ b:GetRegions() }) do
+		if r.GetObjectType and r:GetObjectType() == "Texture" then table.insert(art, r) end
+	end
+	for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture", "GetHighlightTexture" }) do
+		local tex = b[get] and b[get](b)
+		if type(tex) == "table" and tex.SetAlpha then table.insert(art, tex) end
+	end
+	return art
+end
+
+-- A button: the game's red panel button, or a flat box in flat themes.
+-- It widens to fit its text.
 function UI.Button(parent, text, minW, h)
 	local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
 	b.lfgoMinW = minW or 100
 	b:SetSize(b.lfgoMinW, h or 22)
+	b.lfgoArt = TemplateArt(b)
+	b.lfgoBox = Box(b)
+	b.lfgoHover = b:CreateTexture(nil, "HIGHLIGHT")
+	b.lfgoHover:SetPoint("TOPLEFT", 1, -1); b.lfgoHover:SetPoint("BOTTOMRIGHT", -1, 1)
 	local setText = b.SetText
 	function b:SetText(s)
 		setText(self, s)
@@ -38,6 +87,16 @@ function UI.Button(parent, text, minW, h)
 		local w = fs and fs:GetStringWidth()
 		if w and w > 0 then self:SetWidth(math.max(self.lfgoMinW, math.ceil(w) + 24)) end
 	end
+	function b:LfgoPaint(t, c)
+		local flat = t.flat and true or false
+		-- alpha, not Hide: the template sets its textures again on clicks
+		for _, tex in ipairs(self.lfgoArt) do tex:SetAlpha(flat and 0 or 1) end
+		self.lfgoBox:SetShown(flat)
+		self.lfgoBox:Color(c.bg, c.edge)
+		self.lfgoHover:SetShown(flat)
+		self.lfgoHover:SetColorTexture(c.accent[1], c.accent[2], c.accent[3], 0.12)
+	end
+	ns.Skin(b, "widget")
 	b:SetText(text)
 	return b
 end
@@ -76,7 +135,8 @@ function UI.Input(parent, w, h, placeholder)
 	return eb
 end
 
--- The old vanilla dropdown look (three-piece frame, arrow), opening our menu.
+-- A dropdown opening our menu: the old vanilla look (three-piece frame,
+-- arrow), or a flat box in flat themes.
 function UI.Dropdown(parent, width, build)
 	local dd = CreateFrame("Button", nil, parent)
 	dd:SetSize(width, 26)
@@ -90,17 +150,39 @@ function UI.Dropdown(parent, width, build)
 	local mid = dd:CreateTexture(nil, "BACKGROUND")
 	mid:SetTexture(art); mid:SetTexCoord(0.1953125, 0.8046875, 0, 1)
 	mid:SetPoint("TOPLEFT", left, "TOPRIGHT"); mid:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
+	local box = Box(dd)
+	box:Inset(0, 2)
+	local hover = dd:CreateTexture(nil, "HIGHLIGHT")
+	hover:SetPoint("TOPLEFT", 1, -3); hover:SetPoint("BOTTOMRIGHT", -1, 3)
 
 	local arrow = dd:CreateTexture(nil, "ARTWORK")
 	arrow:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
-	arrow:SetSize(22, 22); arrow:SetPoint("RIGHT", -2, 3)
 	dd.arrow = arrow
 
 	dd.text = dd:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-	dd.text:SetPoint("LEFT", 6, 3)
-	dd.text:SetPoint("RIGHT", arrow, "LEFT", -2, 0)
-	dd.text:SetJustifyH("CENTER")
 	dd.text:SetWordWrap(false)
+
+	function dd:LfgoPaint(t, c)
+		local flat = t.flat and true or false
+		left:SetShown(not flat); mid:SetShown(not flat); right:SetShown(not flat)
+		box:SetShown(flat)
+		box:Color(c.well, c.line)
+		hover:SetShown(flat)
+		hover:SetColorTexture(c.accent[1], c.accent[2], c.accent[3], 0.08)
+		arrow:ClearAllPoints()
+		self.text:ClearAllPoints()
+		if flat then
+			arrow:SetSize(18, 18); arrow:SetPoint("RIGHT", -2, 0)
+			self.text:SetPoint("LEFT", 8, 0)
+			self.text:SetJustifyH("LEFT")
+		else
+			arrow:SetSize(22, 22); arrow:SetPoint("RIGHT", -2, 3)
+			self.text:SetPoint("LEFT", 6, 3)
+			self.text:SetJustifyH("CENTER")
+		end
+		self.text:SetPoint("RIGHT", arrow, "LEFT", -2, 0)
+	end
+	ns.Skin(dd, "widget")
 
 	function dd:SetValue(s) self.text:SetText(s or "") end
 	function dd:Open() return ns.Menu.Open(self, build, { below = self }) end
@@ -118,7 +200,8 @@ function UI.Dropdown(parent, width, build)
 	return dd
 end
 
--- A sortable column header in the old Who list style.
+-- A sortable column header: the old Who list style, or a hairline under the
+-- label in flat themes.
 function UI.Header(parent, label, onClick)
 	local b = CreateFrame("Button", nil, parent)
 	b:SetHeight(22)
@@ -132,6 +215,28 @@ function UI.Header(parent, label, onClick)
 	local m = b:CreateTexture(nil, "BACKGROUND")
 	m:SetTexture(art); m:SetTexCoord(0.078125, 0.90625, 0, 0.75)
 	m:SetPoint("TOPLEFT", l, "TOPRIGHT"); m:SetPoint("BOTTOMRIGHT", r, "BOTTOMLEFT")
+	local line = b:CreateTexture(nil, "BACKGROUND")
+	line:SetHeight(1); line:SetPoint("BOTTOMLEFT", 0, 2); line:SetPoint("BOTTOMRIGHT", -2, 2)
+	local hlClassic, hlFlat
+	if onClick then
+		hlClassic = b:CreateTexture(nil, "HIGHLIGHT")
+		hlClassic:SetTexture("Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight")
+		hlClassic:SetBlendMode("ADD"); hlClassic:SetAllPoints()
+		hlFlat = b:CreateTexture(nil, "HIGHLIGHT")
+		hlFlat:SetAllPoints()
+	end
+	function b:LfgoPaint(t, c)
+		local flat = t.flat and true or false
+		l:SetShown(not flat); m:SetShown(not flat); r:SetShown(not flat)
+		line:SetShown(flat)
+		line:SetColorTexture(c.accent[1], c.accent[2], c.accent[3], 0.25)
+		if hlClassic then
+			hlClassic:SetShown(not flat)
+			hlFlat:SetShown(flat)
+			hlFlat:SetColorTexture(c.accent[1], c.accent[2], c.accent[3], 0.06)
+		end
+	end
+	ns.Skin(b, "widget")
 	b.text = UI.Text(b, label, "GameFontHighlightSmall")
 	b.text:SetPoint("LEFT", 8, 0)
 	b.arrow = b:CreateTexture(nil, "OVERLAY")
@@ -140,7 +245,6 @@ function UI.Header(parent, label, onClick)
 	b.arrow:SetPoint("LEFT", b.text, "RIGHT", 3, -1)
 	-- without onClick it is just a label (a column you can't sort on)
 	if onClick then
-		b:SetHighlightTexture("Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight", "ADD")
 		b:SetScript("OnClick", function()
 			ns.Sound("U_CHAT_SCROLL_BUTTON", 1115)
 			onClick()
@@ -182,7 +286,8 @@ function UI.ScrollBar(list, onValue)
 	return sb
 end
 
--- a tab hanging under the window, old character panel style
+-- a tab hanging under the window: old character panel style, or a flat box
+-- in flat themes
 function UI.Tab(parent, text, onClick)
 	local t = CreateFrame("Button", nil, parent)
 	t:SetHeight(32)
@@ -195,20 +300,45 @@ function UI.Tab(parent, text, onClick)
 	m:SetTexture(art); m:SetTexCoord(0.15625, 0.84375, 0, 1)
 	r:SetTexture(art); r:SetTexCoord(0.84375, 1, 0, 1)
 	t.pieces = { l, m, r }
+	local box = Box(t)
 	t.text = UI.Text(t, text, "GameFontNormalSmall")
 	t:SetWidth(math.max(90, (t.text:GetStringWidth() or 60) + 40))
-	t:SetHighlightTexture("Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight", "ADD")
+	local hlClassic = t:CreateTexture(nil, "HIGHLIGHT")
+	hlClassic:SetTexture("Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight")
+	hlClassic:SetBlendMode("ADD"); hlClassic:SetAllPoints()
+	local hlFlat = t:CreateTexture(nil, "HIGHLIGHT")
+	hlFlat:SetPoint("TOPLEFT", 1, -1); hlFlat:SetPoint("BOTTOMRIGHT", -1, 1)
 	-- the client has no active-tab art here: the active tab is bright and
-	-- sits a little higher, the other one is dimmed
+	-- sits a little higher, the other one is dimmed. Flat: a lighter box.
 	function t:SetActive(on)
+		self.active = on
 		local c = on and 1 or 0.55
 		for _, p in ipairs(self.pieces) do p:SetVertexColor(c, c, c) end
+		local colors = self.lfgoColors
+		if colors then
+			local bg = on and colors.bg or colors.well
+			box:Color({ bg[1], bg[2], bg[3], 0.97 }, colors.edge)
+		end
 		self.text:SetFontObject(on and "GameFontHighlightSmall" or "GameFontNormalSmall")
 		self.text:ClearAllPoints()
-		self.text:SetPoint("CENTER", 0, on and 4 or 2)
+		self.text:SetPoint("CENTER", 0, self.lfgoFlat and 0 or (on and 4 or 2))
 		self:SetFrameLevel(parent:GetFrameLevel() + (on and 3 or 1))
-		self.active = on
 	end
+	function t:LfgoPaint(theme, c)
+		local flat = theme.flat and true or false
+		self.lfgoFlat = flat
+		-- a flat tab's dim state needs a solid colour, the window shows through
+		local f = theme.fill
+		self.lfgoColors = { bg = c.bg, edge = c.edge, well = { f[1], f[2], f[3] } }
+		for _, p in ipairs(self.pieces) do p:SetShown(not flat) end
+		hlClassic:SetShown(not flat)
+		box:SetShown(flat)
+		hlFlat:SetShown(flat)
+		hlFlat:SetColorTexture(c.accent[1], c.accent[2], c.accent[3], 0.1)
+		self:SetHeight(flat and 26 or 32)
+		self:SetActive(self.active)
+	end
+	ns.Skin(t, "widget")
 	t:SetScript("OnClick", function()
 		ns.Sound("IG_CHARACTER_INFO_TAB", 841)
 		onClick()

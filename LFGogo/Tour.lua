@@ -54,7 +54,7 @@ local function Steps()
 			.. "\n\n" .. L["Drag the bottom-right corner to make the window bigger."] },
 		{ title = L["The buttons"], at = function() return Span("buttons", f.whisperBtn, f.hiddenBtn) end,
 		  text = L["These work on the listing you clicked."]
-			.. "\n\n" .. White(L["Send Saved Message"]) .. "  -  " .. L["whisper the message you saved in Settings"]
+			.. "\n\n" .. White(L["Saved msg"]) .. "  -  " .. L["whisper the message you saved in Settings"]
 			.. "\n" .. White(L["Hide"]) .. "  -  " .. L["never show this player again"]
 			.. "\n" .. White(L["Hidden"]) .. "  -  " .. L["bring hidden players back"]
 			.. "\n\n" .. string.format(L["Press %s at the top to see this tour again."], White("?")) },

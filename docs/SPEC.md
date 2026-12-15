@@ -70,15 +70,15 @@ Hide words and hidden players are not touched by Reset.
 
 ### 2.4 Sorting
 
-- Sort keys: name, level, class, role, activity, zone (unknown zones last), group size, playstyle, age. Default: age, descending (longest listed first).
-- Clicking a column header sorts by it; clicking it again flips the order; a third click goes back to the default (age, longest listed first). The first direction is ascending for text columns (name, class, role, activity, style, zone) and descending for numbers. The Note column does not sort.
+- Sort keys: name, level, class, role, activity, zone (unknown zones last), group size, playstyle, age. Default: age, descending (longest listed first). Zone has no column header any more (the zone sits under the name); a saved zone sort goes back to the default.
+- Clicking a column header sorts by it; clicking it again flips the order; a third click goes back to the default (age, longest listed first). The first direction is ascending for text columns (name, class, role, activity, style) and descending for numbers. The Note column does not sort.
 - Always first, before the chosen key: your own listing, then live before delisted, then listings with friends or guild mates. Ties go to the older listing, then the lower id.
 
 ### 2.5 Distance and Nearby
 
 A listing's distance is how many zone borders its leader or closest member has to cross on foot to reach the zone of the dungeon's entrance: 0 in that zone (or inside the dungeon), 1 in a bordering zone, and so on. A known zone that can't be reached on foot (another continent) is "far"; an unknown zone or dungeon has no distance.
 A listing is "nearby" when its distance is 0 or 1 (for a group: its closest member).
-The distance is shown whether or not the Nearby filter is on: in the Zone column and the tooltip's distance line a group shows its farthest member, and the tooltip puts each member's own distance before their zone.
+The distance is shown whether or not the Nearby filter is on: under the name and in the tooltip's distance line a group shows its farthest member, and the tooltip puts each member's own distance before their zone.
 
 - Data: a table of classic zones by area id (English name + bordering zones) and a table of dungeons and raids by instance map id (entrance zones + English names). Blackrock Mountain's instances count as Blackrock Mountain, Burning Steppes and Searing Gorge.
 - Names are matched in lower case. Localised names come from `C_Map.GetAreaInfo` and `GetRealZoneText(instanceID)` (the latter only if it answers differently per instance); the English names are the fallback.
@@ -97,7 +97,7 @@ A search result's zone can be old or missing. **Check location(s)** in the row m
 
 - The game only sends a /who from a click or key press, and the server throttles them. So the names wait in a queue: the menu click sends the first, then every click on a row and every key press while the window is open on the Group Finder tab sends the next, at most one every 10 seconds. A key press that sends a /who does not also search. Names checked in the last 30 seconds are not queued again. Closing the window drops the queue.
 - Each /who is `n-"Name"` with results to the UI, not chat. The result whose name matches gives the zone; none means "not found" (offline or no such name). A /who with no answer in 8 seconds is given up. Who results go back to the UI only while the Who List shows. If Blizzard's window opens for these results, it is closed again without touching ours (6).
-- A zone found this way replaces the search result's zone of that player (leader or member) for 10 minutes, also in later searches, so the Zone column, distances (2.5) and Nearby use it.
+- A zone found this way replaces the search result's zone of that player (leader or member) for 10 minutes, also in later searches, so the zone under the name, distances (2.5) and Nearby use it.
 - Progress: the search status line adds "Location check: N left (press any key)"; the row tooltip shows "Checking location: N to go, next in 7s (press any key)", or once done "Location checked 20s ago" plus ", N not found (offline?)".
 
 ## 3. Main window, Group Finder tab
@@ -109,17 +109,19 @@ From top to bottom:
 
 ### 3.1 Title area
 
-- Title plaque "Looking For Group" centred on the top edge, in the theme's title colour.
+- Title "Looking For Group" in the theme's title colour: on a plaque centred on the top edge, or in the flat themes (Modern, Shadow) large at the top left, next to the eye, on a slim title strip.
 - Top right, right to left: close button, gear (opens the settings window, 9), `?` (start the tour).
-- Top left: the LFG eye icon, lit while you are listed, grey otherwise.
+- Top left: the LFG eye icon (28 px), lit while you are listed, grey otherwise.
 - A faint faction crest top right in the Horde and Alliance themes.
 
 ### 3.2 Search bar
 
+The search bar and the filter bar (3.4) share one framed panel, with a faint line between the search row and the filter rows.
+
 Left to right: **Category** dropdown, **Activity** dropdown, **Search** button, then one status line next to it: "Searching...", "Press any key to update" (green; "Press Search to update" when auto search is off), "Updated 12s ago", ticking every second.
 Search languages and auto search are set in the settings window (9).
 
-Dropdowns look like the old vanilla dropdown (left/middle/right art, arrow on the right, centred text) and open our own menu below them. A second click on the button closes the menu.
+Dropdowns look like the old vanilla dropdown (left/middle/right art, arrow on the right, centred text), or in the flat themes a flat dark box with a thin line and left-aligned text. They open our own menu below them. A second click on the button closes the menu.
 
 - Category menu: one radio item per category. Picking another category clears the picked activities.
 - Activity menu: "Your listing" (green, only while listed: searches for what you are listed for), "Clear (search all)", a "Show all levels" checkbox (the menu rebuilds at once), a divider, then one checkbox per activity in its difficulty colour with `(lo-hi)` in grey. Text on the button: "All activities", the short name of the single pick, or "N activities selected".
@@ -127,9 +129,9 @@ Dropdowns look like the old vanilla dropdown (left/middle/right art, arrow on th
 
 Auto search: the game only allows a search from a key press or click. While the window is open on the Group Finder tab (and the listing editor is closed), any key press searches again, at most every 5 seconds, without swallowing the key. Changing category, activity or language also searches (at most every 3 seconds). Opening the window with the LFG key searches when the last search is 5 seconds old. When a search is not allowed yet, the status says "Press any key to update". In combat the key listener is switched off.
 
-### 3.3 Listing bar
+### 3.3 Your listing
 
-A dark inset strip:
+At the right end of the search row, right-aligned text before its buttons:
 
 - Listed: "Listed: " (green) + up to 3 activity short names and "+N", plus your roles in grey when solo. Buttons **Edit Listing** and **Delist** (Delist is disabled in a group unless you lead).
 - Not listed: "You are not listed." in grey and a **List Myself** button.
@@ -155,23 +157,22 @@ Bottom row, left to right:
 
 ### 3.5 Column headers and list
 
-Headers in the old Who-list tab style, gold text, white with a sort arrow on the sorted column:
+Headers in the old Who-list tab style (flat themes: a thin line under the label), gold text, white with a sort arrow on the sorted column:
 
 | Column   | Base width | Shows                                                                                                            |
 | -------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| Name     | 140        | leader name in class colour; crown icon for groups; friend, guild and whisper icons; "(you)" in green on your own |
+| Name     | 150        | leader name in class colour; crown icon for groups; friend, guild and whisper icons; "(you)" in green on your own. Under it, small: the distance tag (2.5: `0` to `8`, then `9+`, also for another continent; green to red) then the leader zone in grey |
 | Lvl      | 32         | leader level (average for groups without one)                                                                    |
 | Class    | 92         | class icon + class name                                                                                          |
-| Roles    | 84         | a player's roles; for a group one icon per member by role (tank, healer, damage order), up to 5                  |
+| Roles    | 96         | a player's roles; for a group one icon per member by role (tank, healer, damage order), up to 5                  |
 | Activity | 126        | activity text in its difficulty colour (light blue when it has no range)                                        |
-| Zone     | 98         | distance tag (2.5: `0` to `8`, then `9+`, also for another continent; green to red) then the leader zone in light grey                     |
-| Group    | 96         | "solo" in grey; for up to 5-player activities a class icon per member (leader first, then by role) plus empty-slot icons; for raids "N/M" |
+| Group    | 104        | "solo" in grey; for up to 5-player activities a class icon per member (leader first, then by role) plus empty-slot icons; for raids "N/M" |
 | Style    | 78         | playstyle in green                                                                                               |
-| Note     | 128        | the description on one line (line breaks become spaces), cut off with `...` when too long; full text in the tooltip |
+| Note     | 200        | the description on up to two lines (line breaks become spaces), cut off with `...` when too long; full text in the tooltip |
 
 - Columns sit side by side with 2 px gaps. Extra window width goes 25 % to Name, 25 % to Activity and 50 % to Note.
-- Rows are 22 px, alternate rows have a faint stripe, the mouse-over row a soft highlight, the selected row a gold highlight. Delisted listings are drawn grey with desaturated icons.
-- The list is split into two collapsible sections, **Groups (N)** and **Players (N)**, with a header bar and a plus/minus icon; collapsing is saved. When you are in a group, Players comes first. Your own listing sits above both sections.
+- Rows are 32 px. Each row has a 3 px bar in the leader's class colour on its left edge (grey when delisted). Alternate rows have a faint stripe, the mouse-over row a soft warm highlight, the selected row a gold tint with a gold line under it. Delisted listings are drawn grey with desaturated icons.
+- The list is split into two collapsible sections, **Groups** and **Players**, each with a header bar fading out to the right (in the theme's inset colour), a plus/minus icon and the count in a small box; collapsing is saved. When you are in a group, Players comes first. Your own listing sits above both sections.
 - Empty list text in the middle: "Searching...", "Search failed. Wait a moment and try again." (red), "Pick a category and press Search.", "No listings found." or "Your filters hide every listing.".
 - Mouse wheel scrolls 3 rows; a slider on the right shows only when needed. Rows are added as the window grows.
 
@@ -195,9 +196,9 @@ Row tooltip (to the right of the row):
 
 Left to right, all working on the selected row:
 
-- **Send Message**: opens a whisper to them.
-- **Send Saved Message**: whispers your saved message (9) at once and prints what was sent; disabled when none is saved. Tooltip shows the message, or how to set it.
-- **Group Invite**: invites a selected player (not groups). When you are in a group without lead or assist it reads **Suggest Invite** and the tooltip explains the leader gets asked.
+- **Whisper**: opens a whisper to them.
+- **Saved msg**: whispers your saved message (9) at once and prints what was sent; disabled when none is saved. Tooltip shows the message, or how to set it.
+- **Invite**: invites a selected player (not groups). When you are in a group without lead or assist it reads **Suggest** and the tooltip explains the leader gets asked.
 - **Hide 1h**: hides the selected leader for an hour; they come back by themselves when it runs out (also across reloads).
 - **Hide ~**: hides the selected leader for good.
 - **Hidden (N)**: menu of hidden names (timed ones with "(42m left)" in grey), click one to bring it back; "Show everyone" when there are two or more. Disabled at 0.
@@ -220,15 +221,15 @@ Buttons grow to fit their text.
 
 ## 4. Who List tab
 
-- A search box ("Name, guild, zone or level (like 30-40)") and a **Who** button; Enter also searches. A tip line under it: "Tip: g-Guild, z-Zone, c-Class, r-Race, or a level like 25-30".
+- In a framed panel: a search box ("Name, guild, zone or level (like 30-40)") and a **Who** button; Enter also searches. A tip line after it: "Tip: g-Guild, z-Zone, c-Class, r-Race, or a level like 25-30".
 - Columns Name (228, class icon + class-coloured name + whisper mark), Lvl (36), Class (84), Race (84), Guild (160, `<Guild>`), Zone (rest). Sortable like the group list; default level descending; ties by name.
 - Rows 20 px, same look as the group list. Tooltip: name, "Level 30 Human Mage", guild in green, zone, the click hint.
 - Right click: Whisper, Invite (or Suggest Invite), Add Friend, Armory. Double click whispers.
-- Bottom: Send Message, Group Invite, Add Friend, and "N players found" or "N players found (showing 50)".
+- Bottom: Whisper, Invite, Add Friend, and "N players found" or "N players found (showing 50)".
 - While the tab is shown, who results go to the UI, not chat. A `/who` typed in chat (only chat-origin searches, not other addons' hidden ones) opens our window on this tab with that text, when replacing Blizzard's window is on.
 - The Group Finder controls hide on this tab; the listing editor closes.
 
-Tabs look like the old character-panel tabs: the active one bright and slightly raised, the other dimmed.
+Tabs look like the old character-panel tabs: the active one bright and slightly raised, the other dimmed. In the flat themes they are flat boxes side by side, the active one lighter.
 
 ## 5. Invite panel
 
@@ -252,7 +253,7 @@ While you are listed, a party invite shows a panel under Blizzard's invite popup
 ## 7. Tour
 
 A guided tour: a pulsing gold outline around one part of the window and a callout box beside the window (on the side with room) with a step counter, title, text, **Previous**, **Skip**, **Next** (**Finish** on the last) and "Don't show this again".
-Steps: welcome (centred), search bar, listing bar, filter bar, column headers, the list, the bottom buttons, the tabs. Steps whose target is hidden are skipped.
+Steps: welcome (centred), search bar, your listing, filter bar, column headers, the list, the bottom buttons, the tabs. Steps whose target is hidden are skipped.
 It runs once on the first open, from `?` and from `/lfgo tour`; closing the window ends it.
 
 ## 8. Themes
@@ -261,15 +262,16 @@ Picked in the settings window (9). The theme repaints everything at once, no rel
 
 | Theme         | Look                                                                             |
 | ------------- | -------------------------------------------------------------------------------- |
+| Modern        | flat warm-dark panels with thin gold lines, flat buttons, title strip (default)  |
 | Classic       | gold dialog border, dark background, black insets, gold accent                   |
 | WoW: Forever  | the game's metal frame art and rock background, no plaque, line insets           |
 | Horde         | red border and tint, Horde crest watermark                                       |
 | Alliance      | blue border and tint, Alliance crest watermark                                   |
 | Rusty         | copper border and tint                                                           |
 | Guild colours | colours from your guild tabard (Classic when not in a guild)                     |
-| Shadow        | flat near-black panels with thin grey lines, white title                         |
+| Shadow        | flat near-black panels with thin grey lines, flat buttons, title strip, white title |
 
-Painted parts: window, insets (list, listing bar), wells (activity box, description), solid panels (menus, popups, editor), title colour, plaque, watermark.
+Painted parts: window, insets (list), wells (search and filter panel, activity box, description), solid panels (menus, popups, editor), title colour and place, plaque, title strip, watermark, and the widgets: buttons, dropdowns, column headers and tabs. The flat themes (Modern, Shadow) draw those widgets as flat boxes in colours taken from the theme's inset edge; the others use the game's art (red panel buttons and so on).
 
 ## 9. Settings window
 
@@ -312,7 +314,7 @@ Unchanged from the existing companion protocol, so `companion/` keeps working.
 
 | Key                         | Default                                         |
 | --------------------------- | ----------------------------------------------- |
-| `theme`                     | `"classic"`                                     |
+| `theme`                     | `"modern"`                                      |
 | `sortKey`, `sortAsc`        | `"age"`, false                                  |
 | `replaceBlizzard`           | true                                            |
 | `showAllLevels`             | false                                           |

@@ -11,7 +11,7 @@ ns.LANGUAGES = {
 }
 
 local DEFAULTS = {
-	theme = "classic",
+	theme = "modern",
 	sortKey = "age",
 	sortAsc = false,
 	replaceBlizzard = true,
@@ -75,6 +75,7 @@ ns.OnEvent("ADDON_LOADED", function(name)
 	if type(LFGogoDB) ~= "table" then LFGogoDB = {} end
 	ns.db = Fill(LFGogoDB, DEFAULTS)
 	ns.db.filters.roles = nil   -- before Has / Needs, one role filter
+	if ns.db.sortKey == "zone" then ns.db.sortKey, ns.db.sortAsc = "age", false end   -- no Zone column any more
 	if not ns.db.languages then ns.db.languages = ns.AllLanguages() end
 	ns.Emit("READY")
 end)

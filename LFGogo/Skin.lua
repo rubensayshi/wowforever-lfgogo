@@ -6,7 +6,9 @@ local L = ns.L
 --
 -- Parts: window (the main frame), inset (list, listing bar), well (boxes
 -- inside a page), panel (solid: menus, popups, the editor), title (a font
--- string), plaque (the title header art), crest (a faint faction logo).
+-- string), plaque (the title header art), titlebar (a slim strip behind the
+-- title in flat themes), crest (a faint faction logo), widget (buttons,
+-- dropdowns, column headers and tabs: Blizzard art, or flat boxes).
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local TIP_BG = "Interface\\Tooltips\\UI-Tooltip-Background"
@@ -14,7 +16,15 @@ local TIP_EDGE = "Interface\\Tooltips\\UI-Tooltip-Border"
 
 -- frame: "dialog" (gold dialog border), "metal" (the game's own frame art),
 -- "flat" (1 px lines). lines: insets drawn as 1 px lines instead of soft edges.
+-- flat: buttons, dropdowns, headers and tabs drawn as flat boxes, the title in
+-- a slim bar instead of the plaque.
 local THEMES = {
+	modern = {
+		label = L["Modern"], frame = "flat", lines = true, flat = true,
+		edge = { 0.5, 0.4, 0.2 }, fill = { 0.085, 0.075, 0.065, 0.97 },
+		inset = { 0.045, 0.04, 0.035, 0.92 }, insetEdge = { 0.26, 0.21, 0.13, 1 },
+		title = { 1, 0.84, 0.4 },
+	},
 	classic = {
 		label = L["Classic"], frame = "dialog",
 		edge = { 1, 1, 1 }, fill = { 1, 1, 1, 1 },
@@ -52,13 +62,13 @@ local THEMES = {
 		title = { 1, 0.82, 0 },
 	},
 	shadow = {
-		label = L["Shadow"], frame = "flat", lines = true,
+		label = L["Shadow"], frame = "flat", lines = true, flat = true,
 		edge = { 0.25, 0.25, 0.28 }, fill = { 0.06, 0.06, 0.07, 0.96 },
 		inset = { 0.03, 0.03, 0.035, 0.9 }, insetEdge = { 0.2, 0.2, 0.23, 1 },
 		title = { 1, 1, 1 },
 	},
 }
-local ORDER = { "classic", "forever", "horde", "alliance", "rusty", "guild", "shadow" }
+local ORDER = { "modern", "classic", "forever", "horde", "alliance", "rusty", "guild", "shadow" }
 ns.THEMES, ns.THEME_ORDER = THEMES, ORDER
 
 local function Lighten(c, k)
@@ -200,10 +210,45 @@ function PAINT.panel(f, t)
 	f:SetBackdropBorderColor(e[1], e[2], e[3], 1)
 end
 
-function PAINT.title(fs, t) fs:SetTextColor(t.title[1], t.title[2], t.title[3]) end
+-- a window title sits on the plaque, or at the top left in flat themes
+function PAINT.title(fs, t)
+	local plaque = fs.lfgoPlaque
+	if plaque then
+		fs:ClearAllPoints()
+		if t.flat then
+			fs:SetPoint("TOPLEFT", fs.lfgoWindow, "TOPLEFT", 52, -12)
+			fs:SetFontObject("GameFontNormalLarge")
+		else
+			fs:SetPoint("TOP", plaque, "TOP", 0, -14)
+			fs:SetFontObject("GameFontNormal")
+		end
+	end
+	-- after the font: a new font object brings its own colour
+	fs:SetTextColor(t.title[1], t.title[2], t.title[3])
+end
 
 -- the metal frame has its own title bar, the plaque would clash with it
-function PAINT.plaque(tex, t) tex:SetShown(t.frame ~= "metal") end
+function PAINT.plaque(tex, t) tex:SetShown(t.frame ~= "metal" and not t.flat) end
+
+function PAINT.titlebar(tex, t)
+	tex:SetShown(t.flat and true or false)
+	tex:SetColorTexture(t.title[1], t.title[2], t.title[3], 0.05)
+end
+
+-- flat widget colours, from the theme's inset colours
+function ns.WidgetColors(t)
+	local e = t.insetEdge
+	return {
+		bg = { e[1] * 0.55, e[2] * 0.55, e[3] * 0.55, 1 },
+		edge = { math.min(1, e[1] * 1.7), math.min(1, e[2] * 1.7), math.min(1, e[3] * 1.7), 1 },
+		well = { 0, 0, 0, 0.4 },
+		line = { e[1] * 1.2, e[2] * 1.2, e[3] * 1.2, 1 },
+		accent = { t.title[1], t.title[2], t.title[3] },
+	}
+end
+
+-- each widget paints itself (UI.Button, UI.Dropdown, UI.Header, UI.Tab)
+function PAINT.widget(w, t) w:LfgoPaint(t, ns.WidgetColors(t)) end
 
 function PAINT.crest(tex, t)
 	if t.crest then

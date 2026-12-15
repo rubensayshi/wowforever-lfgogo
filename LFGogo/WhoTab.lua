@@ -10,7 +10,7 @@ ns.WhoTab = WhoTab
 
 local ROW_H = 20
 local SERVER_MAX = 50
-local LIST_TOP, LIST_BOTTOM = 112, 46
+local LIST_TOP, LIST_BOTTOM = 102, 46
 
 local COLUMNS = {
 	{ key = "name",  label = L["Name"],  w = 228 },   -- Forever names can be long
@@ -266,23 +266,28 @@ end
 function WhoTab.Build(window, tabPage)
 	f, page = window, tabPage
 
+	-- one framed panel behind the search row, like the Group Finder's
+	local head = UI.Panel(page, "well")
+	head:SetPoint("TOPLEFT", 16, -40)
+	head:SetPoint("TOPRIGHT", -16, -40)
+	head:SetHeight(36)
 	page.box = UI.Input(page, 320, 20, L["Name, guild, zone or level (like 30-40)"])
-	page.box:SetPoint("TOPLEFT", 82, -38)
+	page.box:SetPoint("TOPLEFT", 32, -48)
 	page.box:SetScript("OnEnterPressed", function(self)
 		WhoTab.Search(self:GetText())
 		self:ClearFocus()
 	end)
 
-	page.whoBtn = UI.Button(page, L["Who"], 96, 24)
-	page.whoBtn:SetPoint("LEFT", page.box, "RIGHT", 12, 0)
+	page.whoBtn = UI.Button(page, L["Who"], 80, 24)
+	page.whoBtn:SetPoint("LEFT", page.box, "RIGHT", 10, 0)
 	page.whoBtn:SetScript("OnClick", function()
 		WhoTab.Search(page.box:GetText())
 		page.box:ClearFocus()
 	end)
 
 	local tip = UI.Text(page, L["Tip: g-Guild, z-Zone, c-Class, r-Race, or a level like 25-30"], "GameFontDisableSmall")
-	tip:SetPoint("TOPLEFT", page.box, "BOTTOMLEFT", -4, -8)
-	tip:SetPoint("RIGHT", page, "RIGHT", -24, 0)
+	tip:SetPoint("LEFT", page.whoBtn, "RIGHT", 12, 0)
+	tip:SetPoint("RIGHT", page, "RIGHT", -28, 0)
 	tip:SetJustifyH("LEFT")
 	tip:SetWordWrap(false)
 
@@ -318,10 +323,10 @@ function WhoTab.Build(window, tabPage)
 		if v ~= scroll then scroll = v; WhoTab.Draw() end
 	end)
 
-	page.whisperBtn = UI.Button(page, L["Send Message"], 116, 24)
+	page.whisperBtn = UI.Button(page, L["Whisper"], 70, 24)
 	page.whisperBtn:SetPoint("BOTTOMLEFT", 18, 16)
 	page.whisperBtn:SetScript("OnClick", function() local r = Selected(); if r then ns.Whisper(r.name) end end)
-	page.inviteBtn = UI.Button(page, L["Group Invite"], 106, 24)
+	page.inviteBtn = UI.Button(page, L["Invite"], 60, 24)
 	page.inviteBtn:SetPoint("LEFT", page.whisperBtn, "RIGHT", 4, 0)
 	page.inviteBtn:SetScript("OnClick", function() local r = Selected(); if r then ns.InviteName(r.name) end end)
 	page.friendBtn = UI.Button(page, L["Add Friend"], 96, 24)
