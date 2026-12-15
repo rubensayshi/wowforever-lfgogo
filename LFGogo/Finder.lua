@@ -12,15 +12,15 @@ local ROW_H = 22
 local LIST_TOP, LIST_BOTTOM = 152, 46
 
 local COLUMNS = {
-	{ key = "name",     label = L["Name"],     w = 140, grow = 0.35 },
+	{ key = "name",     label = L["Name"],     w = 140, grow = 0.25 },
 	{ key = "level",    label = L["Lvl"],      w = 32 },
 	{ key = "class",    label = L["Class"],    w = 92 },
 	{ key = "role",     label = L["Roles"],    w = 84 },
-	{ key = "activity", label = L["Activity"], w = 126, grow = 0.65 },
+	{ key = "activity", label = L["Activity"], w = 126, grow = 0.25 },
 	{ key = "zone",     label = L["Zone"],     w = 98 },
 	{ key = "members",  label = L["Group"],    w = 96 },
 	{ key = "style",    label = L["Style"],    w = 78 },
-	{ key = "age",      label = L["Listed"],   w = 48 },
+	{ key = "note",     label = L["Note"],     w = 128, grow = 0.5, nosort = true },
 }
 local COL = {}
 for _, c in ipairs(COLUMNS) do COL[c.key] = c end
@@ -228,7 +228,7 @@ local function PlaceRow(row)
 	for i, t in ipairs(row.slots) do at(t, "members", (i - 1) * 18) end
 	at(row.groupText, "members", 0, COL.members.cw)
 	at(row.style, "style", 0, COL.style.cw)
-	at(row.age, "age", 0, COL.age.cw)
+	at(row.note, "note", 0, COL.note.cw)
 end
 
 local function NewRow(i)
@@ -309,9 +309,9 @@ local function NewRow(i)
 	row.zone = Cell(row)
 	row.groupText = Cell(row)
 	row.style = Cell(row)
-	row.age = Cell(row, "GameFontDisableSmall")
+	row.note = Cell(row)
 	row.entryParts = { row.crown, row.name, row.armory, row.hide, row.level, row.classIcon, row.className, row.activity, row.zone,
-		row.groupText, row.style, row.age, row.sel }
+		row.groupText, row.style, row.note, row.sel }
 	PlaceRow(row)
 
 	row:SetScript("OnClick", function(self, button)
@@ -469,8 +469,10 @@ local function DrawEntry(row, e, index)
 	if dim then row.style:SetTextColor(0.4, 0.4, 0.4) else row.style:SetTextColor(0.3, 1, 0.3) end
 	row.style:Show()
 
-	row.age:SetText(ns.Age(Res.AgeOf(e)))
-	row.age:Show()
+	-- the description, on one line (the tooltip has all of it)
+	row.note:SetText((e.comment:gsub("[\r\n]+", " ")))
+	if dim then row.note:SetTextColor(0.4, 0.4, 0.4) else row.note:SetTextColor(0.85, 0.78, 0.55) end
+	row.note:Show()
 end
 
 -- draw the visible rows from `shown`
@@ -700,10 +702,6 @@ function Finder.Tick()
 		f.status:SetText(string.format(L["Updated %s ago"], ns.Age(GetTime() - Res.gotAt)))
 	else
 		f.status:SetText("")
-	end
-	for i = 1, visible do
-		local row = rows[i]
-		if row:IsShown() and row.entry then row.age:SetText(ns.Age(Res.AgeOf(row.entry))) end
 	end
 end
 
@@ -961,9 +959,13 @@ local function BuildList()
 
 	f.headers = {}
 	for i, c in ipairs(COLUMNS) do
-		local h = UI.Header(page, c.label, function()
-			if ns.db.sortKey == c.key then
-				ns.db.sortAsc = not ns.db.sortAsc
+		local h = UI.Header(page, c.label, not c.nosort and function()
+			local first = Res.FIRST_ASC[c.key] or false
+			if ns.db.sortKey == c.key and (ns.db.sortAsc and true or false) == first then
+				ns.db.sortAsc = not first
+			elseif ns.db.sortKey == c.key then
+				-- a third click: back to the default order, longest listed first
+				ns.db.sortKey, ns.db.sortAsc = "age", false
 			else
 				ns.db.sortKey = c.key
 				ns.db.sortAsc = Res.FIRST_ASC[c.key] or false

@@ -70,7 +70,7 @@ Hide words and hidden players are not touched by Reset.
 ### 2.4 Sorting
 
 - Sort keys: name, level, class, role, activity, zone (unknown zones last), group size, playstyle, age. Default: age, descending (longest listed first).
-- Clicking a column header sorts by it; clicking it again flips the order. The first direction is ascending for text columns (name, class, role, activity, style, zone) and descending for numbers.
+- Clicking a column header sorts by it; clicking it again flips the order; a third click goes back to the default (age, longest listed first). The first direction is ascending for text columns (name, class, role, activity, style, zone) and descending for numbers. The Note column does not sort.
 - Always first, before the chosen key: your own listing, then live before delisted, then listings with friends or guild mates. Ties go to the older listing, then the lower id.
 
 ### 2.5 Distance and Nearby
@@ -156,9 +156,9 @@ Headers in the old Who-list tab style, gold text, white with a sort arrow on the
 | Zone     | 98         | distance tag (2.5: `0` to `8`, then `9+`, also for another continent; green to red) then the leader zone in light grey                     |
 | Group    | 96         | "solo" in grey; for up to 5-player activities a class icon per member (leader first, then by role) plus empty-slot icons; for raids "N/M" |
 | Style    | 78         | playstyle in green                                                                                               |
-| Listed   | 48         | age: `42s`, `5m`, `1h 5m`, ticking                                                                               |
+| Note     | 128        | the description on one line (line breaks become spaces), cut off with `...` when too long; full text in the tooltip |
 
-- Columns sit side by side with 2 px gaps. Extra window width goes 35 % to Name and 65 % to Activity.
+- Columns sit side by side with 2 px gaps. Extra window width goes 25 % to Name, 25 % to Activity and 50 % to Note.
 - Rows are 22 px, alternate rows have a faint stripe, the mouse-over row a soft highlight, the selected row a gold highlight. Delisted listings are drawn grey with desaturated icons.
 - The list is split into two collapsible sections, **Groups (N)** and **Players (N)**, with a header bar and a plus/minus icon; collapsing is saved. When you are in a group, Players comes first. Your own listing sits above both sections.
 - Empty list text in the middle: "Searching...", "Search failed. Wait a moment and try again." (red), "Pick a category and press Search.", "No listings found." or "Your filters hide every listing.".

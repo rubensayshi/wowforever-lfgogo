@@ -138,11 +138,14 @@ function UI.Header(parent, label, onClick)
 	b.arrow:SetTexture("Interface\\Buttons\\UI-SortArrow")
 	b.arrow:SetSize(9, 8)
 	b.arrow:SetPoint("LEFT", b.text, "RIGHT", 3, -1)
-	b:SetHighlightTexture("Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight", "ADD")
-	b:SetScript("OnClick", function()
-		ns.Sound("U_CHAT_SCROLL_BUTTON", 1115)
-		onClick()
-	end)
+	-- without onClick it is just a label (a column you can't sort on)
+	if onClick then
+		b:SetHighlightTexture("Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight", "ADD")
+		b:SetScript("OnClick", function()
+			ns.Sound("U_CHAT_SCROLL_BUTTON", 1115)
+			onClick()
+		end)
+	end
 	-- nil: not sorted on; true / false: ascending / descending
 	function b:ShowSort(asc)
 		if asc == nil then
