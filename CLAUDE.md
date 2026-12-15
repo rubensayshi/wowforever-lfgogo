@@ -7,22 +7,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 LFGogo, our own Looking For Group addon for WoW: Forever, plus a companion desktop app.
 It is a fresh rewrite of the behaviour of LfgBuddy Forever v1.9.7 by Kotz (CurseForge project 1804603), whose code is "All rights reserved".
 `docs/SPEC.md` is the behaviour spec LFGogo is written from; keep it in step when behaviour changes.
-The original addon (with our earlier changes) is in `claude/docs/archive/LfgBuddyForever/`, which git ignores: it is only there to look at for the spec and the preview comparison. Do not commit it, ship it or copy code from it.
+The original addon (with our earlier changes) is in `claude/docs/archive/LfgBuddyForever/`, which git ignores: it is only there to look at when working on the spec. Do not commit it, ship it or copy code from it.
 
 Parts:
 - `LFGogo/`: the addon (Lua, no build step). The client version is in the `.toc` (`## Interface: 16001`).
 - `companion/`: a Tauri v2 desktop app (Rust + the OS webview) that follows the game's log and shows armory lookups.
 - `preview/`: an interactive browser preview of the addon (Fengari Lua VM + WoW widget look-alike, real textures from a public mirror).
-- `tools/preview/`: a static render mock that screenshots fixed scenes, for side-by-side comparisons (see its README).
 
 ## Commands
 
 Addon: no build, lint or tests. Copy the `LFGogo` folder into the game's `Interface/AddOns`; in game, `/lfgo` (or `/lfgogo`) and `/reload` after changes.
 
 Interactive preview: `cd preview && npm install && node server.js`, then http://localhost:8765 (the addon's real Lua in the browser, clickable, live reload; `node smoke.js` is a headless check with exit code 1 on a Lua error). See `preview/README.md`.
-
-Screenshot preview (needs `luajit` and Chrome): `node tools/preview/shoot.mjs LFGogo docs/screens/lfgogo [scene ...]` renders every scene to HTML + PNG; the same with `claude/docs/archive/LfgBuddyForever` (if you have it locally) gives reference screens of the original. `docs/screens/` is git-ignored: renders are not committed.
-After a UI change, render it and look at the PNGs. `VERBOSE=1` lists undefined globals and methods the mock doesn't know.
+After a UI change, run `node smoke.js` and look at it in the preview.
 
 Companion, from `companion/` (`npm install` once):
 

@@ -18,7 +18,7 @@ The Mac app is not signed, so right-click it and choose Open the first time.
 
 The addon has no build step: symlink or copy `LFGogo/` into `Interface/AddOns` and `/reload` after changes.
 `docs/SPEC.md` describes everything the addon does; keep it in step when behaviour changes.
-To look at the UI outside the game: `preview/` (interactive, in the browser) or `tools/preview/` (screenshots of fixed scenes).
+To look at the UI outside the game, run the interactive browser preview in `preview/` (see its README).
 
 ## Companion app
 
