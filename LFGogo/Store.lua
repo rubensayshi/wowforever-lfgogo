@@ -28,8 +28,10 @@ local DEFAULTS = {
 	filters = {
 		groups = true,
 		players = true,
-		roles = {},           -- [ROLE] = true
-		classes = {},         -- [CLASS] = true
+		has = {},             -- [ROLE] = true: groups that have it, players who can play it
+		needs = {},           -- [ROLE] = true: groups that still need it
+		classes = {},         -- [CLASS] = true: only these
+		noClasses = {},       -- [CLASS] = true: not these
 		minLevel = false,
 		maxLevel = false,
 		styles = {},          -- [playstyle] = true
@@ -72,6 +74,7 @@ ns.OnEvent("ADDON_LOADED", function(name)
 	if name ~= ADDON then return end
 	if type(LFGogoDB) ~= "table" then LFGogoDB = {} end
 	ns.db = Fill(LFGogoDB, DEFAULTS)
+	ns.db.filters.roles = nil   -- before Has / Needs, one role filter
 	if not ns.db.languages then ns.db.languages = ns.AllLanguages() end
 	ns.Emit("READY")
 end)
@@ -80,8 +83,10 @@ end)
 function ns.ResetFilters()
 	local f = ns.db.filters
 	f.groups, f.players = true, true
-	wipe(f.roles)
+	wipe(f.has)
+	wipe(f.needs)
 	wipe(f.classes)
+	wipe(f.noClasses)
 	wipe(f.styles)
 	f.minLevel, f.maxLevel = false, false
 	f.nearby = false
@@ -92,7 +97,7 @@ end
 function ns.FiltersActive()
 	local f = ns.db.filters
 	return not f.groups or not f.players
-		or next(f.roles) ~= nil or next(f.classes) ~= nil or next(f.styles) ~= nil
+		or next(f.has) ~= nil or next(f.needs) ~= nil or next(f.classes) ~= nil or next(f.noClasses) ~= nil or next(f.styles) ~= nil
 		or (f.minLevel and true or false) or (f.maxLevel and true or false)
 		or f.nearby or (f.find or "") ~= ""
 end

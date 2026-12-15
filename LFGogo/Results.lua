@@ -216,11 +216,25 @@ function Res.Passes(e)
 	end
 	if not e.isSolo and not f.groups then return false end
 
-	if next(f.roles) then
-		local want = e.needs or e.roles   -- a group must still need the role
+	-- Has: a player who can play any of the roles, a group that has all of them
+	if next(f.has) then
+		if e.isSolo then
+			local hit = false
+			for role in pairs(f.has) do
+				if e.roles[role] then hit = true; break end
+			end
+			if not hit then return false end
+		else
+			for role in pairs(f.has) do
+				if not e.roles[role] then return false end
+			end
+		end
+	end
+	-- Needs: a group that still needs any of the roles (players pass)
+	if next(f.needs) and not e.isSolo then
 		local hit = false
-		for role, on in pairs(f.roles) do
-			if on and want[role] then hit = true; break end
+		for role in pairs(f.needs) do
+			if e.needs and e.needs[role] then hit = true; break end
 		end
 		if not hit then return false end
 	end
@@ -231,6 +245,11 @@ function Res.Passes(e)
 			if f.classes[class] then hit = true; break end
 		end
 		if not hit then return false end
+	end
+	if next(f.noClasses) then
+		for class in pairs(e.classes) do
+			if f.noClasses[class] then return false end
+		end
 	end
 
 	local lvl = e.level or e.avgLevel

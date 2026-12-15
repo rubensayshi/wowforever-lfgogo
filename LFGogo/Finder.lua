@@ -9,7 +9,7 @@ local Finder = {}
 ns.Finder = Finder
 
 local ROW_H = 22
-local LIST_TOP, LIST_BOTTOM = 152, 46
+local LIST_TOP, LIST_BOTTOM = 180, 46
 
 local COLUMNS = {
 	{ key = "name",     label = L["Name"],     w = 140, grow = 0.25 },
@@ -724,13 +724,19 @@ function Finder.UpdateFilters()
 	local fl = ns.db.filters
 	f.groupsCheck:SetChecked(fl.groups)
 	f.playersCheck:SetChecked(fl.players)
-	for role, b in pairs(f.roleButtons) do
-		local on = fl.roles[role] and true or false
+	for _, b in ipairs(f.roleButtons) do
+		local on = fl[b.set][b.role] and true or false
 		b.icon:SetDesaturated(not on)
 		b.icon:SetAlpha(on and 1 or 0.5)
 		b.glow:SetShown(on)
 	end
-	f.classDD:SetValue(CountText(fl.classes, L["All classes"], ns.ClassName, L["%d classes"]))
+	for _, b in ipairs(f.classButtons) do
+		local on, no = fl.classes[b.class], fl.noClasses[b.class]
+		b.icon:SetDesaturated(not on)
+		b.icon:SetAlpha((on or no) and 1 or 0.45)
+		b.glow:SetShown(on and true or false)
+		b.no:SetShown(no and true or false)
+	end
 	f.styleDD:SetValue(CountText(fl.styles, L["Any style"], ns.StyleName, L["%d styles"]))
 	f.nearbyCheck:SetChecked(fl.nearby)
 	f.minLvl:SetText(fl.minLevel and tostring(fl.minLevel) or "")
@@ -787,66 +793,46 @@ local function BuildWordsPopup(btn)
 	return pop
 end
 
+-- a small square toggle button with an icon and a glow when on
+local function ToggleButton(parent, size)
+	local b = CreateFrame("Button", nil, parent)
+	b:SetSize(size, size)
+	b.icon = b:CreateTexture(nil, "ARTWORK")
+	b.icon:SetAllPoints()
+	b.glow = b:CreateTexture(nil, "OVERLAY")
+	b.glow:SetTexture("Interface\\Buttons\\CheckButtonHilight")
+	b.glow:SetBlendMode("ADD")
+	b.glow:SetAllPoints()
+	b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	return b
+end
+
+-- Two rows. Top: level, playstyle, nearby, hide words, Find and Reset.
+-- Bottom: groups / players, classes, and the Has / Needs roles.
 local function BuildFilterBar()
 	local fl = ns.db.filters
 	local bar = CreateFrame("Frame", nil, page)
 	bar:SetPoint("TOPLEFT", 16, -100)
 	bar:SetPoint("TOPRIGHT", -16, -100)
-	bar:SetHeight(28)
+	bar:SetHeight(56)
 	f.filterBar = bar
+	local top = CreateFrame("Frame", nil, bar)
+	top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT"); top:SetHeight(28)
+	local low = CreateFrame("Frame", nil, bar)
+	low:SetPoint("BOTTOMLEFT"); low:SetPoint("BOTTOMRIGHT"); low:SetHeight(28)
 
-	f.groupsCheck = UI.Check(bar, L["Groups"], function(v) fl.groups = v; FiltersChanged() end)
-	f.groupsCheck:SetPoint("LEFT", 8, 0)
-	f.playersCheck = UI.Check(bar, L["Players"], function(v) fl.players = v; FiltersChanged() end)
-	f.playersCheck:SetPoint("LEFT", f.groupsCheck.label, "RIGHT", 12, -1)
-
-	local roleLabel = UI.Text(bar, L["Role:"])
-	roleLabel:SetPoint("LEFT", f.playersCheck.label, "RIGHT", 12, 0)
-	f.roleButtons = {}
-	local prev = roleLabel
-	for _, role in ipairs(ns.ROLES) do
-		local b = CreateFrame("Button", nil, bar)
-		b:SetSize(22, 22)
-		b:SetPoint("LEFT", prev, "RIGHT", prev == roleLabel and 4 or 2, 0)
-		b.icon = b:CreateTexture(nil, "ARTWORK")
-		b.icon:SetAllPoints()
-		UI.RoleIcon(b.icon, role)
-		b.glow = b:CreateTexture(nil, "OVERLAY")
-		b.glow:SetTexture("Interface\\Buttons\\CheckButtonHilight")
-		b.glow:SetBlendMode("ADD")
-		b.glow:SetAllPoints()
-		b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-		b:SetScript("OnClick", function()
-			fl.roles[role] = not fl.roles[role] or nil
-			FiltersChanged()
-		end)
-		UI.Tip(b, ns.ROLE_NAME[role], L["Players who can play this role,\nand groups that still need it."])
-		f.roleButtons[role] = b
-		prev = b
-	end
-
-	f.classDD = UI.Dropdown(bar, 100, function(m)
-		m:Item(ns.Gold(L["All classes"]), function() wipe(fl.classes); FiltersChanged() end)
-		m:Line()
-		for _, class in ipairs(ns.CLASSES) do
-			m:Check(ns.ClassText(class), function() return fl.classes[class] end, function()
-				fl.classes[class] = not fl.classes[class] or nil
-				FiltersChanged()
-			end)
-		end
-	end)
-	f.classDD:SetPoint("LEFT", prev, "RIGHT", 20, 0)
-
-	local lvl = UI.Text(bar, L["Lvl:"])
-	lvl:SetPoint("LEFT", f.classDD, "RIGHT", 20, 1)
-	f.minLvl = LevelBox(bar, function(v) fl.minLevel = v end)
+	-- top row
+	local lvl = UI.Text(top, L["Lvl:"])
+	lvl:SetPoint("LEFT", 10, 1)
+	f.minLvl = LevelBox(top, function(v) fl.minLevel = v end)
 	f.minLvl:SetPoint("LEFT", lvl, "RIGHT", 6, 0)
-	local dash = UI.Text(bar, "-", "GameFontHighlightSmall")
+	local dash = UI.Text(top, "-", "GameFontHighlightSmall")
 	dash:SetPoint("LEFT", f.minLvl, "RIGHT", 2, 0)
-	f.maxLvl = LevelBox(bar, function(v) fl.maxLevel = v end)
+	f.maxLvl = LevelBox(top, function(v) fl.maxLevel = v end)
 	f.maxLvl:SetPoint("LEFT", dash, "RIGHT", 6, 0)
 
-	f.styleDD = UI.Dropdown(bar, 92, function(m)
+	f.styleDD = UI.Dropdown(top, 110, function(m)
 		m:Item(ns.Gold(L["Any style"]), function() wipe(fl.styles); FiltersChanged() end)
 		m:Line()
 		for _, v in ipairs(ns.STYLES) do
@@ -856,14 +842,14 @@ local function BuildFilterBar()
 			end)
 		end
 	end)
-	f.styleDD:SetPoint("LEFT", f.maxLvl, "RIGHT", 20, 0)
+	f.styleDD:SetPoint("LEFT", f.maxLvl, "RIGHT", 24, 0)
 
-	f.nearbyCheck = UI.Check(bar, L["Nearby"], function(v) fl.nearby = v; FiltersChanged() end)
+	f.nearbyCheck = UI.Check(top, L["Nearby"], function(v) fl.nearby = v; FiltersChanged() end)
 	f.nearbyCheck:SetPoint("LEFT", f.styleDD, "RIGHT", 16, 0)
 	UI.Tip(f.nearbyCheck, L["Nearby"], L["Only players and groups that are in the dungeon's zone, or one zone away from it (0 or 1 in the Zone column)."])
 
-	f.wordsBtn = UI.Button(bar, L["Hide words"], 80, 22)
-	f.wordsBtn:SetPoint("LEFT", f.nearbyCheck.label, "RIGHT", 10, -1)
+	f.wordsBtn = UI.Button(top, L["Hide words"], 80, 22)
+	f.wordsBtn:SetPoint("LEFT", f.nearbyCheck.label, "RIGHT", 16, -1)
 	f.wordsPop = BuildWordsPopup(f.wordsBtn)
 	f.wordsBtn:SetScript("OnClick", function()
 		local pop = f.wordsPop
@@ -874,25 +860,88 @@ local function BuildFilterBar()
 	end)
 	UI.Tip(f.wordsBtn, L["Hide words"], L["Hides players and groups whose description mentions one of your words, like \"service\". Kept until you remove the words."])
 
-	f.resetBtn = UI.Button(bar, L["Reset"], 60, 22)
-	f.resetBtn:SetPoint("RIGHT", bar, "RIGHT", -6, 0)
+	f.resetBtn = UI.Button(top, L["Reset"], 60, 22)
+	f.resetBtn:SetPoint("RIGHT", top, "RIGHT", -6, 0)
 	f.resetBtn:SetMotionScriptsWhileDisabled(true)
 	f.resetBtn:SetScript("OnClick", function()
 		ns.ResetFilters()
 		f.findBox:ClearFocus()
 		FiltersChanged()
 	end)
-	UI.Tip(f.resetBtn, L["Reset filters"], L["Clears roles, classes, level, playstyle and Find, and shows groups and players again."])
+	UI.Tip(f.resetBtn, L["Reset filters"], L["Clears Has, Needs, classes, level, playstyle, Nearby and Find, and shows groups and players again."])
 
-	f.findBox = UI.Input(bar, 100, 18, L["Find..."])
-	f.findBox:SetPoint("LEFT", f.wordsBtn, "RIGHT", 12, 0)
-	f.findBox:SetPoint("RIGHT", f.resetBtn, "LEFT", -8, 0)
+	f.findBox = UI.Input(top, 180, 18, L["Find..."])
+	f.findBox:SetPoint("RIGHT", f.resetBtn, "LEFT", -10, 0)
 	f.findBox:SetScript("OnTextChanged", function(self, user)
 		if not user then return end
 		fl.find = self:GetText() or ""
 		f.resetBtn:SetEnabled(ns.FiltersActive())
 		Finder.Refresh()
 	end)
+
+	-- bottom row
+	f.groupsCheck = UI.Check(low, L["Groups"], function(v) fl.groups = v; FiltersChanged() end)
+	f.groupsCheck:SetPoint("LEFT", 8, 0)
+	f.playersCheck = UI.Check(low, L["Players"], function(v) fl.players = v; FiltersChanged() end)
+	f.playersCheck:SetPoint("LEFT", f.groupsCheck.label, "RIGHT", 12, -1)
+
+	-- classes: click to show only that class, again to hide it, again for neither
+	local classLabel = UI.Text(low, L["Class:"])
+	classLabel:SetPoint("LEFT", f.playersCheck.label, "RIGHT", 20, 0)
+	f.classButtons = {}
+	local prev = classLabel
+	for _, class in ipairs(ns.CLASSES) do
+		local b = ToggleButton(low, 20)
+		b:SetPoint("LEFT", prev, "RIGHT", prev == classLabel and 6 or 3, 0)
+		UI.ClassIcon(b.icon, class)
+		b.no = b:CreateTexture(nil, "OVERLAY", nil, 1)
+		b.no:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
+		b.no:SetSize(14, 14)
+		b.no:SetPoint("BOTTOMRIGHT", 3, -3)
+		b.class = class
+		b:SetScript("OnClick", function(_, button)
+			if button == "RightButton" then
+				fl.classes[class], fl.noClasses[class] = nil, nil
+			elseif fl.classes[class] then
+				fl.classes[class], fl.noClasses[class] = nil, true
+			elseif fl.noClasses[class] then
+				fl.noClasses[class] = nil
+			else
+				fl.classes[class] = true
+			end
+			FiltersChanged()
+		end)
+		UI.Tip(b, function() return ns.ClassText(class) end,
+			L["Click: show only this class. Again: hide this class. Again: off. Right-click: off.\nA group counts when any member has the class."])
+		f.classButtons[#f.classButtons + 1] = b
+		prev = b
+	end
+
+	-- "Has:" and "Needs:", each with a toggle per role
+	f.roleButtons = {}
+	local function RoleToggles(anchor, label, set, tip)
+		local text = UI.Text(low, label)
+		text:SetPoint("LEFT", anchor, "RIGHT", 20, 0)
+		local last = text
+		for _, role in ipairs(ns.ROLES) do
+			local b = ToggleButton(low, 22)
+			b:SetPoint("LEFT", last, "RIGHT", last == text and 4 or 2, 0)
+			UI.RoleIcon(b.icon, role)
+			b.set, b.role = set, role
+			b:SetScript("OnClick", function()
+				fl[set][role] = not fl[set][role] or nil
+				FiltersChanged()
+			end)
+			UI.Tip(b, label .. " " .. ns.ROLE_NAME[role], tip)
+			f.roleButtons[#f.roleButtons + 1] = b
+			last = b
+		end
+		return last
+	end
+	prev = RoleToggles(prev, L["Has:"], "has",
+		L["Groups that already have this role, and players who can play it.\nPick more than one: groups must have them all."])
+	RoleToggles(prev, L["Needs:"], "needs",
+		L["Groups that still need this role. Players are not affected."])
 end
 
 -------------------------------------------------------------------------------

@@ -57,14 +57,15 @@ A listing that has you in it always shows. Otherwise, it is hidden when any of t
 3. it is delisted and "hide delisted" is on (always on, there is no control for it);
 4. it is a player and Players is off, or a group and Groups is off;
 5. activities are picked in the Activity menu and it is listed for none of them (so a pick applies at once, also to rows from an older search);
-6. role buttons are on and it matches none of them: a player must be able to play the role, a group must still need it;
-7. classes are picked and none of its classes is picked;
-8. its level (the leader's, else the average) is outside the min or max level;
-9. playstyles are picked and its playstyle is not one of them;
-10. Nearby is on and it is not near the dungeon (2.5);
-11. Find text is set and found in none of: leader name, description, activity text, zone, any member's name or zone.
+6. Has roles are on and it doesn't match: a player must be able to play any of them, a group must already have all of them;
+7. Needs roles are on and it is a group that still needs none of them (players are not affected);
+8. classes are picked to show and none of its classes is one of them, or classes are picked to hide and any of its classes is one of them (a group: any member);
+9. its level (the leader's, else the average) is outside the min or max level;
+10. playstyles are picked and its playstyle is not one of them;
+11. Nearby is on and it is not near the dungeon (2.5);
+12. Find text is set and found in none of: leader name, description, activity text, zone, any member's name or zone.
 
-Reset clears roles, classes, level range, playstyles, Nearby and Find, and turns Groups and Players back on.
+Reset clears Has, Needs, classes, level range, playstyles, Nearby and Find, and turns Groups and Players back on.
 Hide words and hidden players are not touched by Reset.
 
 ### 2.4 Sorting
@@ -127,17 +128,21 @@ A dark inset strip:
 
 ### 3.4 Filter bar
 
-Left to right:
+Two rows. Top row, left to right:
 
-- **Groups** and **Players** checkboxes.
-- "Role:" and three role icon toggles (tank, healer, damage). Off: grey and half transparent. On: full colour with a glow. Tooltip: "Players who can play this role, and groups that still need it."
-- **Class** dropdown: "All classes", divider, the 9 classes as checkboxes in class colour. Text: "All classes", the class, or "N classes".
 - "Lvl:" min and max number boxes (2 digits).
 - **Style** dropdown: "Any style", divider, the 4 playstyles as checkboxes. Text: "Any style", the style, or "N styles".
 - **Nearby** checkbox with a tooltip.
 - **Hide words** button ("Hide words (N)" when set). It opens a small popup under it with one line of text and an edit box ("e.g. service, unwanted, wts" as grey placeholder). Words are separated by commas, semicolons or new lines and apply while you type. Enter or Escape closes it.
-- **Find** box filling the rest ("Find..." placeholder), applies while you type.
+- **Find** box, 180 px, right aligned next to Reset ("Find..." placeholder), applies while you type.
 - **Reset** button, right aligned, only enabled when a filter is active.
+
+Bottom row, left to right:
+
+- **Groups** and **Players** checkboxes.
+- "Class:" and one class icon toggle per class. Click: show only this class (full colour with a glow). Again: hide this class (icon with a red X). Again: off (grey, half transparent). Right-click: off. Tooltip: the class name and how it works.
+- "Has:" and three role icon toggles (tank, healer, damage): groups that already have the role, players who can play it. Off: grey and half transparent. On: full colour with a glow.
+- "Needs:" and three role icon toggles: groups that still need the role.
 
 ### 3.5 Column headers and list
 
@@ -310,7 +315,7 @@ Unchanged from the existing companion protocol, so `companion/` keeps working.
 | `contacted`                 | `{}` (whisper marks, 2.6)                       |
 | `whispers`                  | `{}` (saved message per `Name-Realm`)           |
 | `collapsed`                 | `{}` (`groups`, `players`)                      |
-| `filters`                   | groups and players on, nothing else, hide delisted on |
+| `filters`                   | groups and players on, nothing else, hide delisted on; `has`, `needs`, `classes`, `noClasses` are `[KEY] = true` sets |
 | `point`, `size`             | none (centre, 960 × 560)                        |
 | `tourDone`                  | false                                           |
 | `export`                    | `{ enabled = true, pump = true }`               |

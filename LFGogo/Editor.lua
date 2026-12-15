@@ -375,7 +375,7 @@ local function Build()
 	local f = ns.Win.frame
 	-- covers the filter bar and column headers too; they don't apply here
 	page = UI.Panel(f.list, "panel")
-	page:SetPoint("TOPLEFT", f.list, "TOPLEFT", 0, 52)
+	page:SetPoint("TOPLEFT", f.list, "TOPLEFT", 0, 80)
 	page:SetPoint("BOTTOMRIGHT", f.list, "BOTTOMRIGHT", 0, 0)
 	page:SetFrameLevel(f.list:GetFrameLevel() + 20)
 	page:EnableMouse(true)

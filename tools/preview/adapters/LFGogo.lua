@@ -8,7 +8,8 @@ function A.frame() return ns.Win.frame end
 
 function A.setFilters(t)
 	local fl = ns.db.filters
-	for k, v in pairs(t.roles or {}) do fl.roles[k] = v or nil end
+	for k, v in pairs(t.roles or {}) do fl.needs[k] = v or nil end
+	for k, v in pairs(t.has or {}) do fl.has[k] = v or nil end
 	for k, v in pairs(t.classes or {}) do fl.classes[k] = v or nil end
 	for k, v in pairs(t.playstyles or {}) do fl.styles[k] = v or nil end
 	if t.text then fl.find = t.text end
