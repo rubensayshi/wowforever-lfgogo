@@ -91,6 +91,15 @@ The distance is shown whether or not the Nearby filter is on: in the Zone column
 - For 3 hours a speech-bubble icon in your whisper colour follows their name in both lists, with a green `!` once they answered. The tooltip says how long ago.
 - Secret chat values (in combat) are skipped.
 
+### 2.7 Check location
+
+A search result's zone can be old or missing. **Check location(s)** in the row menu asks /who where the leader and every member (not you) are now.
+
+- The game only sends a /who from a click or key press, and the server throttles them. So the names wait in a queue: the menu click sends the first, then every click on a row and every key press while the window is open on the Group Finder tab sends the next, at most one every 10 seconds. A key press that sends a /who does not also search. Names checked in the last 30 seconds are not queued again. Closing the window drops the queue.
+- Each /who is `n-"Name"` with results to the UI, not chat. The result whose name matches gives the zone; none means "not found" (offline or no such name). A /who with no answer in 8 seconds is given up. Who results go back to the UI only while the Who List shows. If Blizzard's window opens for these results, it is closed again without touching ours (6).
+- A zone found this way replaces the search result's zone of that player (leader or member) for 10 minutes, also in later searches, so the Zone column, distances (2.5) and Nearby use it.
+- Progress: the search status line adds "Location check: N left (press any key)"; the row tooltip shows "Checking location: N to go, next in 7s (press any key)", or once done "Location checked 20s ago" plus ", N not found (offline?)".
+
 ## 3. Main window, Group Finder tab
 
 Default size 960 × 560, at least 960 × 420, at most 1600 × 1200 and never bigger than the screen minus 20 px.
@@ -170,7 +179,7 @@ Row clicks:
 
 - Left click selects, again deselects. Double left click whispers (not on your own listing).
 - Two small buttons at the right end of the Name column (fixed slots, so they line up): a spyglass (only when the log export can run) looks the leader up in the companion app, like the row menu's Armory ("Armory: <name>"); an X (not on your own row) hides the leader for an hour, like Hide 1h ("Hide <name> for 1 hour").
-- Right click selects and opens the row menu: the name as title, Whisper, Invite (players only, not yourself, not delisted), Copy name, Armory (when the log export can run), for groups of up to 10 "Armory: compare the whole group" and "Armory: <member>" per other member, "Hide for 1 hour", "Hide for good", Report....
+- Right click selects and opens the row menu: the name as title, Whisper, Invite (players only, not yourself, not delisted), Copy name, Check locations (groups) or Check location (players, not yourself) (2.7), Armory (when the log export can run), for groups of up to 10 "Armory: compare the whole group" and "Armory: <member>" per other member, "Hide for 1 hour", "Hide for good", Report....
 - A header row click collapses or expands that section.
 
 Row tooltip (to the right of the row):
@@ -178,7 +187,7 @@ Row tooltip (to the right of the row):
 - Name in class colour, "This listing was removed." in red when delisted, whisper times.
 - Player: "Your friend", "In your guild", "Level 30 Mage", "Can play: Tank, Healer", zone, then the distance ("At Scarlet Monastery: Library", "2 zones from ...", "Far from ...") in the distance colour.
 - Group: friend and guild counts, "3/5 members", one line per member (`*` before the leader, name, level in grey, on the right zone and role), "Needs: Healer" in green, then the distance line with "(farthest member)". Each member line has that member's distance tag before the zone.
-- The description in quotes in gold, every activity (the ones you search for in light blue), "Playstyle: ...", "New player friendly", "Listed 5m ago", and the hint "Double-click to whisper. Right-click for options.".
+- The description in quotes in gold, every activity (the ones you search for in light blue), "Playstyle: ...", "New player friendly", the location check line (2.7) in light blue, "Listed 5m ago", and the hint "Double-click to whisper. Right-click for options.".
 
 **Copy name** opens a small box at the cursor with the name selected: "Press Ctrl+C to copy". Typing cannot change it; Ctrl+C (or Cmd+C), Enter and Escape close it.
 

@@ -111,6 +111,7 @@ local function Read(id)
 		if e.roles[role] then e.roleRank = ns.ROLE_RANK[role]; break end
 	end
 
+	ns.Locate.Apply(e)   -- zones from a recent Check location
 	Res.Label(e)
 
 	local cap = 5

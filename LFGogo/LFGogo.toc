@@ -13,6 +13,7 @@ Activities.lua
 Results.lua
 Social.lua
 Nearby.lua
+Locate.lua
 Menu.lua
 Skin.lua
 Widgets.lua

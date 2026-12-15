@@ -58,6 +58,11 @@ function A.openHiddenMenu()
 	b:Click()
 end
 function A.setTheme(id) ns.SetTheme(id) end
+function A.checkLocation(name)
+	for _, e in ipairs(ns.Res.list) do
+		if e.name == name then ns.Locate.Check(e) end
+	end
+end
 function A.resize(w, h) ns.Win.frame:SetSize(w, h) end
 
 return A

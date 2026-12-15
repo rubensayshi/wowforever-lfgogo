@@ -114,6 +114,8 @@ local function EntryTooltip(row, e)
 	local style = ns.StyleName(e.playstyle)
 	if style ~= "" then tip:AddLine(L["Playstyle:"] .. " " .. style, 0.6, 1, 0.6) end
 	if e.npf then tip:AddLine(L["New player friendly"], 0.4, 1, 0.4) end
+	local located = ns.Locate.Status(e)
+	if located then tip:AddLine(located, 0.55, 0.75, 1) end
 	tip:AddLine(string.format(L["Listed %s ago"], ns.Age(Res.AgeOf(e))), 0.5, 0.5, 0.5)
 	tip:AddLine(L["Double-click to whisper. Right-click for options."], 0.5, 0.5, 0.5)
 	tip:Show()
@@ -172,6 +174,11 @@ local function RowMenu(row, e)
 		m:Item(L["Whisper"], function() ns.Whisper(e.name) end)
 		if ns.CanInvite(e) then m:Item(L["Invite"], function() ns.InviteName(e.name) end) end
 		m:Item(L["Copy name"], function() Finder.CopyName(e.name) end)
+		if ns.Locate.Can() and not e.isSolo then
+			m:Item(L["Check locations"], function() ns.Locate.Check(e) end)
+		elseif ns.Locate.Can() and not e.hasSelf then
+			m:Item(L["Check location"], function() ns.Locate.Check(e) end)
+		end
 		if ns.Export.CanLookup() then
 			m:Item(L["Armory"], function() ns.Export.Lookup(e.name, e.class, e.level) end)
 			if not e.isSolo and #e.members <= 10 then
@@ -322,6 +329,7 @@ local function NewRow(i)
 		end
 		local e = self.entry
 		if not e then return end
+		ns.Locate.Pump()   -- a click may send the next queued /who
 		if button == "RightButton" then
 			selectedID = e.id
 			Finder.Draw()
@@ -649,6 +657,10 @@ function Finder.Tick()
 		f.status:SetText(string.format(L["Updated %s ago"], ns.Age(GetTime() - Res.gotAt)))
 	else
 		f.status:SetText("")
+	end
+	local locating = ns.Locate.Pending()
+	if locating > 0 then
+		f.status:SetText(f.status:GetText() .. "   " .. ns.Color(string.format(L["Location check: %d left (press any key)"], locating), 0.55, 0.75, 1))
 	end
 end
 
@@ -1128,7 +1140,10 @@ function Finder.Update()
 	Finder.Tick()
 end
 
-ns.Listen("RESULTS", Finder.Refresh)
+ns.Listen("RESULTS", function()
+	Finder.Refresh()
+	Finder.Tick()
+end)
 ns.Listen("SEARCHING", function()
 	selectedID, scroll = nil, 0
 	Finder.Refresh()

@@ -60,6 +60,14 @@ local function HookWindow()
 	LFGParentFrame:HookScript("OnShow", function(frame)
 		if Blizz.allowOnce or not ns.db.replaceBlizzard then return end
 		frame:SetAlpha(0)
+		-- it opened for a Check location /who: just close it again
+		if ns.Locate.Waiting() then
+			C_Timer.After(0, function()
+				if InCombatLockdown() then frame:Hide() else HideUIPanel(frame) end
+				frame:SetAlpha(1)
+			end)
+			return
+		end
 		local wasOpen = ns.Win.IsShown()
 		local forWho = ns.Win.tab == 2 or (ns.whoSentAt and GetTime() - ns.whoSentAt < 10) or frame.selectedTab == 3
 		C_Timer.After(0, function()

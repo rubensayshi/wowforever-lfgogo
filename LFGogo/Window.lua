@@ -135,6 +135,8 @@ local function BuildKeyListener()
 	end
 	kb:SetScript("OnKeyDown", function()
 		if Win.tab ~= 1 or (ns.Editor and ns.Editor.IsShown()) then return end
+		-- one key press sends one thing: a queued location /who first
+		if ns.Locate.Pump() then return end
 		ns.Res.AutoSearch(5)
 	end)
 	kb:RegisterEvent("PLAYER_REGEN_DISABLED")
@@ -230,6 +232,7 @@ local function Build()
 		ns.Sound("IG_CHARACTER_INFO_CLOSE", 840)
 		GameTooltip:Hide()
 		ns.Menu.Close()
+		ns.Locate.Clear()
 		if Win.tab == 2 and C_FriendList and C_FriendList.SetWhoToUi then C_FriendList.SetWhoToUi(false) end
 	end)
 
