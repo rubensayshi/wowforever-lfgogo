@@ -223,7 +223,7 @@ pub fn summarize(p: &Value) -> Value {
 static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
     reqwest::Client::builder()
         .timeout(Duration::from_secs(10))
-        .user_agent("Mozilla/5.0 (lfgbuddy-companion)")
+        .user_agent("Mozilla/5.0 (lfgogo-companion)")
         .build()
         .expect("http client")
 });

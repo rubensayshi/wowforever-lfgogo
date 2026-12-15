@@ -1835,7 +1835,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "lfgbuddy-companion"
+name = "lfgogo-companion"
 version = "0.1.0"
 dependencies = [
  "regex",

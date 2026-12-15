@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "LfgBuddy Companion",
+  "productName": "LFGogo Companion",
   "version": "0.1.0",
-  "identifier": "local.lfgbuddy.companion",
+  "identifier": "local.lfgogo.companion",
   "build": {
     "frontendDist": "../ui"
   },
@@ -10,7 +10,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "LfgBuddy armory",
+        "title": "LFGogo armory",
         "width": 1100,
         "height": 760,
         "minWidth": 420,

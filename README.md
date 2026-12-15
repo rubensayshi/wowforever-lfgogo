@@ -19,8 +19,8 @@ Build, from `companion/` (needs Rust and Node; `npm install` once):
 | Command              | Output                                                                                     |
 | -------------------- | ------------------------------------------------------------------------------------------ |
 | `npm run dev`        | runs the app on this machine, reloads the page on save                                     |
-| `npm run build:mac`  | `src-tauri/target/release/bundle/macos/LfgBuddy Companion.app`                             |
-| `npm run build:win`  | `src-tauri/target/x86_64-pc-windows-msvc/release/lfgbuddy-companion.exe`, a single exe     |
+| `npm run build:mac`  | `src-tauri/target/release/bundle/macos/LFGogo Companion.app`                               |
+| `npm run build:win`  | `src-tauri/target/x86_64-pc-windows-msvc/release/lfgogo-companion.exe`, a single exe       |
 | `npm test`           | the Rust tests                                                                             |
 
 `build:win` cross-compiles from a Mac and needs, once: `rustup target add x86_64-pc-windows-msvc`, `cargo install cargo-xwin`, `brew install llvm lld` (the build also finds `llvm@21`).

@@ -1,7 +1,7 @@
 [package]
-name = "lfgbuddy-companion"
+name = "lfgogo-companion"
 version = "0.1.0"
-description = "Follows the LfgBuddy log export and shows armory lookups side by side"
+description = "Follows the LFGogo log export and shows armory lookups side by side"
 edition = "2021"
 publish = false
 

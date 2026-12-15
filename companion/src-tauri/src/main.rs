@@ -1,4 +1,4 @@
-// Companion for the LfgBuddy log export: follows the game's Logs\General.log.
+// Companion for the LFGogo log export: follows the game's Logs\General.log.
 // When you click "Armory" on a player in game it opens their armory profile in
 // your default browser, and reads the profile's data so this window can show
 // everyone you looked up as cards, side by side.

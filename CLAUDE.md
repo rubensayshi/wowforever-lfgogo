@@ -31,8 +31,8 @@ Companion, from `companion/` (`npm install` once):
 | `npm run dev`                                                            | run the app locally                                                         |
 | `npm test`                                                               | Rust unit tests (`cargo test` in `src-tauri/`)                              |
 | `cargo test --manifest-path src-tauri/Cargo.toml <name>`                 | a single test, e.g. `joins_parts`                                           |
-| `npm run build:mac`                                                      | `src-tauri/target/release/bundle/macos/LfgBuddy Companion.app`              |
-| `npm run build:win`                                                      | `src-tauri/target/x86_64-pc-windows-msvc/release/lfgbuddy-companion.exe`    |
+| `npm run build:mac`                                                      | `src-tauri/target/release/bundle/macos/LFGogo Companion.app`              |
+| `npm run build:win`                                                      | `src-tauri/target/x86_64-pc-windows-msvc/release/lfgogo-companion.exe`      |
 
 `build:win` cross-compiles from a Mac with `cargo-xwin`; it needs `rustup target add x86_64-pc-windows-msvc`, `cargo install cargo-xwin`, `brew install llvm lld`. The Windows exe is shipped bare (no installer) and relies on WebView2.
 
