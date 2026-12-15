@@ -3,7 +3,7 @@ local L = ns.L
 local UI, Act = ns.UI, ns.Act
 
 -- "List Myself" / "Edit Listing": a solid page over the result list where
--- you pick activities, roles, playstyle and voice, and write your saved message.
+-- you pick activities, roles, playstyle and voice.
 
 local Editor = {}
 ns.Editor = Editor
@@ -160,7 +160,6 @@ local function Submit()
 	if C_LFGListRoles and C_LFGListRoles.SetRoles then
 		C_LFGListRoles.SetRoles({ tank = r.TANK and true or false, healer = r.HEALER and true or false, dps = r.DAMAGER and true or false })
 	end
-	ns.SetSavedMessage(page.message:GetText())
 	if C_LFGList.HasActiveEntryInfo() then
 		C_LFGList.UpdateListing({ activityIDs = ids, newPlayerFriendly = draft.npf, voiceMode = draft.voice })
 	else
@@ -261,7 +260,7 @@ local function BuildLeft()
 
 	local box = UI.Panel(page, "well")
 	box:SetPoint("TOPLEFT", 12, -72)
-	box:SetPoint("BOTTOMLEFT", 12, 66)
+	box:SetPoint("BOTTOMLEFT", 12, 40)
 	box:SetWidth(390)
 	box:EnableMouseWheel(true)
 	box:SetScript("OnMouseWheel", function(_, delta)
@@ -293,27 +292,6 @@ local function BuildLeft()
 
 	page.count = UI.Text(page, "", "GameFontHighlightSmall")
 	page.count:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 4, -6)
-
-	-- the saved message (per character), whispered from the main window
-	local label = UI.Text(page, L["Message Template"], "GameFontNormal")
-	label:SetPoint("BOTTOMLEFT", 16, 18)
-	local msg = UI.Input(page, 200, 22, string.format(L["e.g. %s"], '"' .. L["Hi level 44 balance druid"] .. '"'))
-	msg:ClearAllPoints()
-	msg:SetPoint("LEFT", label, "RIGHT", 12, 0)
-	msg:SetPoint("RIGHT", box, "BOTTOMRIGHT", -2, 0)
-	msg:SetMaxLetters(255)
-	msg.placeholder:SetTextColor(0.38, 0.38, 0.38)
-	msg:SetScript("OnTextChanged", function(self, user)
-		if user then ns.SetSavedMessage(self:GetText()) end
-	end)
-	msg:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:SetText(L["Message Template"])
-		GameTooltip:AddLine(L["Saved for this character. Send Saved Message whispers it to the selected player or group leader."], 1, 1, 1, true)
-		GameTooltip:Show()
-	end)
-	msg:SetScript("OnLeave", function() GameTooltip:Hide() end)
-	page.message = msg
 end
 
 local function BuildRight()
@@ -412,7 +390,6 @@ local function Build()
 	page:SetScript("OnShow", function()
 		f.listBtn:Hide()
 		f.empty:SetAlpha(0)
-		page.message:SetText(ns.SavedMessage())
 		Load()
 		page.allLevels:SetChecked(ns.db.showAllLevels)
 		LoadActivities()
@@ -420,7 +397,6 @@ local function Build()
 		Borrow()
 	end)
 	page:SetScript("OnHide", function()
-		page.message:ClearFocus()
 		f.listBtn:Show()
 		f.empty:SetAlpha(1)
 		GiveBack()

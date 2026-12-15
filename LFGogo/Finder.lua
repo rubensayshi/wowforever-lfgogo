@@ -563,22 +563,10 @@ local function ActivityValue()
 	return string.format(L["%d activities selected"], #picked)
 end
 
-local function LanguageValue()
-	local n, name = 0, nil
-	for _, l in ipairs(ns.LANGUAGES) do
-		if ns.db.languages[l[1]] then n = n + 1; name = l[2] end
-	end
-	if n == #ns.LANGUAGES then return L["All languages"] end
-	if n == 0 then return L["Only my language"] end
-	if n == 1 then return name end
-	return string.format(L["%d languages"], n)
-end
-
 function Finder.UpdateSearchBar()
 	if not f then return end
 	f.catDD:SetValue(ns.db.category and Act.CategoryName(ns.db.category) or L["Category"])
 	f.actDD:SetValue(ActivityValue())
-	f.langDD:SetValue(LanguageValue())
 end
 
 local function Changed()
@@ -588,6 +576,7 @@ local function Changed()
 	Finder.Refresh()
 	Res.AutoSearch()
 end
+Finder.SearchChanged = Changed   -- the settings window's language choice
 
 local function CategoryMenu(m)
 	for _, c in ipairs(Act.Categories()) do
@@ -630,65 +619,22 @@ local function ActivityMenu(m)
 	end
 end
 
-local function LanguageMenu(m)
-	m:Title(L["Search in these languages"])
-	m:Item(ns.Gold(L["All languages"]), function()
-		ns.db.languages = ns.AllLanguages()
-		Changed()
-	end)
-	m:Item(ns.Gold(L["Only my language"]), function()
-		ns.db.languages = { [ns.MyLanguage()] = true }
-		Changed()
-	end)
-	m:Line()
-	for _, l in ipairs(ns.LANGUAGES) do
-		local loc = l[1]
-		m:Check(l[2], function() return ns.db.languages[loc] end, function()
-			ns.db.languages[loc] = not ns.db.languages[loc] or nil
-			Changed()
-		end)
-	end
-end
-
-local function UpdateAutoNote()
-	local on = ns.db.autoSearch ~= false
-	f.autoCheck:SetChecked(on)
-	f.autoNote:SetText(on and L["Press any key to update"] or L["Auto search off"])
-	local c = on and 0.6 or 0.45
-	f.autoNote:SetTextColor(c, c, c)
-end
-
 local function BuildSearchBar()
 	f.catDD = UI.Dropdown(page, 150, CategoryMenu)
 	f.catDD:SetPoint("TOPLEFT", 74, -34)
 	f.actDD = UI.Dropdown(page, 200, ActivityMenu)
 	f.actDD:SetPoint("LEFT", f.catDD, "RIGHT", 30, 0)
-	f.langDD = UI.Dropdown(page, 130, LanguageMenu)
-	f.langDD:SetPoint("LEFT", f.actDD, "RIGHT", 28, 0)
-
 	f.searchBtn = UI.Button(page, L["Search"], 96, 24)
-	f.searchBtn:SetPoint("LEFT", f.langDD, "RIGHT", 24, 0)
+	f.searchBtn:SetPoint("LEFT", f.actDD, "RIGHT", 24, 0)
 	f.searchBtn:SetScript("OnClick", function(self)
 		Res.Search()
 		self:Disable()
 		C_Timer.After(2, function() self:Enable() end)
 	end)
 
-	f.autoCheck = UI.Check(page, "", function(on)
-		ns.db.autoSearch = on
-		UpdateAutoNote()
-	end)
-	f.autoCheck:SetSize(18, 18)
-	f.autoCheck:SetPoint("TOPLEFT", f.searchBtn, "RIGHT", 6, 1)
-	UI.Tip(f.autoCheck, L["Auto search"], L["While the window is open, pressing any key searches again (at most every 5 seconds). The game only lets addons search when you press a key or click."], "ANCHOR_BOTTOM")
-	f.autoNote = UI.Text(page, "", "GameFontDisableSmall")
-	f.autoNote:SetPoint("LEFT", f.autoCheck, "RIGHT", 0, 0)
-	f.autoNote:SetPoint("RIGHT", page, "RIGHT", -40, 0)
-	f.autoNote:SetJustifyH("LEFT"); f.autoNote:SetWordWrap(false)
-
 	f.status = UI.Text(page, "", "GameFontDisableSmall")
-	f.status:SetPoint("BOTTOMLEFT", f.searchBtn, "RIGHT", 10, 1)
-	f.status:SetPoint("RIGHT", page, "RIGHT", -40, 0)
+	f.status:SetPoint("LEFT", f.searchBtn, "RIGHT", 10, 0)
+	f.status:SetPoint("RIGHT", page, "RIGHT", -100, 0)
 	f.status:SetJustifyH("LEFT"); f.status:SetWordWrap(false)
 end
 
@@ -697,7 +643,8 @@ function Finder.Tick()
 	if Res.busy then
 		f.status:SetText(L["Searching..."])
 	elseif Res.stale then
-		f.status:SetText(ns.Color(L["Press Search to update"], 0.2, 1, 0.2))
+		local hint = ns.db.autoSearch and L["Press any key to update"] or L["Press Search to update"]
+		f.status:SetText(ns.Color(hint, 0.2, 1, 0.2))
 	elseif Res.gotAt then
 		f.status:SetText(string.format(L["Updated %s ago"], ns.Age(GetTime() - Res.gotAt)))
 	else
@@ -1046,7 +993,7 @@ local function BuildBottom()
 	end)
 	UI.Tip(f.savedBtn, L["Send Saved Message"], function()
 		local text = ns.SavedMessage()
-		if text == "" then return L["Write your saved message in List Myself first."] end
+		if text == "" then return L["Write your saved message in Settings (the gear at the top) first."] end
 		return '"' .. text .. '"'
 	end)
 
@@ -1098,7 +1045,6 @@ function Finder.Build(window, tabPage)
 	BuildFilterBar()
 	BuildList()
 	BuildBottom()
-	UpdateAutoNote()
 end
 
 function Finder.Resize(w, h)

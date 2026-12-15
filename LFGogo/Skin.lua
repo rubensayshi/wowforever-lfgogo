@@ -233,12 +233,14 @@ function ns.SetTheme(id)
 	ns.Emit("THEME")
 end
 
-function ns.ThemeMenu(owner)
-	if ns.Menu.IsOpenFor(owner) then ns.Menu.Close(); return end
-	ns.Menu.Open(owner, function(m)
-		m:Title(L["Theme"])
-		for _, id in ipairs(ORDER) do
-			m:Radio(THEMES[id].label, function() return (ns.db.theme or "classic") == id end, function() ns.SetTheme(id) end)
-		end
-	end, { below = owner, align = "RIGHT" })
+-- the theme choices, for a menu: one radio item per theme
+function ns.ThemeItems(m)
+	for _, id in ipairs(ORDER) do
+		m:Radio(THEMES[id].label, function() return (ns.db.theme or "classic") == id end, function() ns.SetTheme(id) end)
+	end
+end
+
+function ns.ThemeName()
+	local t = THEMES[ns.db.theme or "classic"] or THEMES.classic
+	return t.label
 end

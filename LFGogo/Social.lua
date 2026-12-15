@@ -25,13 +25,23 @@ function ns.InviteLabel()
 	return ns.InviteAsks() and L["Suggest Invite"] or L["Group Invite"]
 end
 
+local function Send(text, name)
+	local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+	send(text, "WHISPER", nil, name)
+end
+
+-- invites `name`, and whispers them your invite message when that is on
+-- (not when it only asks your leader to invite them)
 function ns.InviteName(name)
 	if not name then return end
+	local asks = ns.InviteAsks()
 	if C_PartyInfo and C_PartyInfo.InviteUnit then
 		C_PartyInfo.InviteUnit(name)
 	elseif InviteUnit then
 		InviteUnit(name)
 	end
+	local w = ns.db.inviteWhisper
+	if w.on and (w.text or "") ~= "" and not asks then Send(w.text, name) end
 end
 
 -- only single players can be invited from a listing
@@ -63,8 +73,7 @@ end
 function ns.SendSavedMessage(name)
 	local text = ns.SavedMessage()
 	if not name or text == "" then return false end
-	local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-	send(text, "WHISPER", nil, name)
+	Send(text, name)
 	return true
 end
 

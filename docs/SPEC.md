@@ -8,7 +8,7 @@ To see it, run the interactive preview in `preview/`, or render screenshots with
 
 - One movable, resizable window with two tabs at the bottom: **Group Finder** and **Who List**.
 - It replaces Blizzard's Looking For Group window: the LFG key and anything else that opens Blizzard's window opens ours instead (can be turned off).
-- Extras around the window: a listing editor ("List Myself"), a group panel under party invites, a guided tour, colour themes, and a log export for the companion app.
+- Extras around the window: a listing editor ("List Myself"), a settings window, a group panel under party invites, a guided tour, colour themes, and a log export for the companion app.
 - Slash commands: `/lfgo` and `/lfgogo`. Saved variable: `LFGogoDB` (account wide).
 - English only, but every user-facing string goes through `L[...]` with the English text as key, so translations can be added later.
 
@@ -100,25 +100,22 @@ From top to bottom:
 ### 3.1 Title area
 
 - Title plaque "Looking For Group" centred on the top edge, in the theme's title colour.
-- Top right, right to left: close button, gear (theme menu), `?` (start the tour).
+- Top right, right to left: close button, gear (opens the settings window, 9), `?` (start the tour).
 - Top left: the LFG eye icon, lit while you are listed, grey otherwise.
 - A faint faction crest top right in the Horde and Alliance themes.
 
 ### 3.2 Search bar
 
-Left to right: **Category** dropdown, **Activity** dropdown, **Language** dropdown, **Search** button, then two small lines next to it:
-
-- Top line: auto-search checkbox and its note, "Press any key to update" (or "Auto search off").
-- Bottom line: search status: "Searching...", "Press Search to update" (green), "Updated 12s ago", ticking every second.
+Left to right: **Category** dropdown, **Activity** dropdown, **Search** button, then one status line next to it: "Searching...", "Press any key to update" (green; "Press Search to update" when auto search is off), "Updated 12s ago", ticking every second.
+Search languages and auto search are set in the settings window (9).
 
 Dropdowns look like the old vanilla dropdown (left/middle/right art, arrow on the right, centred text) and open our own menu below them. A second click on the button closes the menu.
 
 - Category menu: one radio item per category. Picking another category clears the picked activities.
 - Activity menu: "Your listing" (green, only while listed: searches for what you are listed for), "Clear (search all)", a "Show all levels" checkbox (the menu rebuilds at once), a divider, then one checkbox per activity in its difficulty colour with `(lo-hi)` in grey. Text on the button: "All activities", the short name of the single pick, or "N activities selected".
-- Language menu: title, "All languages", "Only my language", divider, one checkbox per language shown in its own name (English, Deutsch, Français, Español (EU), Español (AL), Português, Italiano, Русский, 한국어, 简体中文, 繁體中文). Button text: "All languages", "Only my language", the one language, or "N languages".
-- Search: needs a category. Searches the picked activities, or all of the category's (level filtered) activities when none is picked, in the picked languages (your own when none is picked). The button greys out for 2 seconds. Starting a search clears the selection and scrolls to the top.
+- Search: needs a category. Searches the picked activities, or all of the category's (level filtered) activities when none is picked, in the languages picked in settings (your own when none is picked). The button greys out for 2 seconds. Starting a search clears the selection and scrolls to the top.
 
-Auto search: the game only allows a search from a key press or click. While the window is open on the Group Finder tab (and the listing editor is closed), any key press searches again, at most every 5 seconds, without swallowing the key. Changing category, activity or language also searches (at most every 3 seconds). Opening the window with the LFG key searches when the last search is 5 seconds old. When a search is not allowed yet, the status says "Press Search to update". In combat the key listener is switched off.
+Auto search: the game only allows a search from a key press or click. While the window is open on the Group Finder tab (and the listing editor is closed), any key press searches again, at most every 5 seconds, without swallowing the key. Changing category, activity or language also searches (at most every 3 seconds). Opening the window with the LFG key searches when the last search is 5 seconds old. When a search is not allowed yet, the status says "Press any key to update". In combat the key listener is switched off.
 
 ### 3.3 Listing bar
 
@@ -185,7 +182,7 @@ Row tooltip (to the right of the row):
 Left to right, all working on the selected row:
 
 - **Send Message**: opens a whisper to them.
-- **Send Saved Message**: whispers your saved message (3.7) at once and prints what was sent; disabled when none is saved. Tooltip shows the message, or how to set it.
+- **Send Saved Message**: whispers your saved message (9) at once and prints what was sent; disabled when none is saved. Tooltip shows the message, or how to set it.
 - **Group Invite**: invites a selected player (not groups). When you are in a group without lead or assist it reads **Suggest Invite** and the tooltip explains the leader gets asked.
 - **Hide 1h**: hides the selected leader for an hour; they come back by themselves when it runs out (also across reloads).
 - **Hide ~**: hides the selected leader for good.
@@ -203,9 +200,9 @@ Buttons grow to fit their text.
 - Title: "List Yourself" or "Edit Your Listing". An X in the top right closes it like Cancel.
 - Left: a category dropdown, an "All levels" checkbox, and a scrollable box with one checkbox per activity (difficulty colour, `(lo-hi)`), "scroll for more" when it does not fit. Under it "N selected" or "No activity selected" in red.
 - Right: "Your roles" with tank, healer and damage checkboxes with icons when solo, or a **Role Check** button in a group (enabled for leader and assistants, tooltip otherwise). "Playstyle" with 4 radio-like checkboxes in two columns, only changeable for a new listing ("Set when the listing is created."). "New player friendly" checkbox. "Voice Chat" dropdown (None, Discord when the client has it, In-game voice, Other). "Description": Blizzard's own description box, borrowed into our page while it is open and given back after (the game only accepts the description from its own box).
-- Bottom: "Message Template" edit box for the saved message (per character, saved while typing, placeholder `e.g. "Hi level 44 balance druid"`), and **List Me** / **Update** and **Cancel** buttons.
+- Bottom: **List Me** / **Update** and **Cancel** buttons.
 - Starting values: from your current listing, else from the activities you search for, playstyle "Relaxed", voice from the active voice channel, roles from `C_LFGListRoles.GetRoles`.
-- Submit checks: only the leader may change a group listing, at least one activity, at least one role when solo. Then it sets your roles, saves the message, creates or updates the listing, closes, and points the search filter at the listed activities ("Press Search to update", because the click was spent on the listing).
+- Submit checks: only the leader may change a group listing, at least one activity, at least one role when solo. Then it sets your roles, creates or updates the listing, closes, and points the search filter at the listed activities ("Press Search to update", because the click was spent on the listing).
 
 ## 4. Who List tab
 
@@ -246,7 +243,7 @@ It runs once on the first open, from `?` and from `/lfgo tour`; closing the wind
 
 ## 8. Themes
 
-The gear opens a small radio menu. The theme repaints everything at once, no reload, and is saved.
+Picked in the settings window (9). The theme repaints everything at once, no reload, and is saved.
 
 | Theme         | Look                                                                             |
 | ------------- | -------------------------------------------------------------------------------- |
@@ -260,13 +257,24 @@ The gear opens a small radio menu. The theme repaints everything at once, no rel
 
 Painted parts: window, insets (list, listing bar), wells (activity box, description), solid panels (menus, popups, editor), title colour, plaque, watermark.
 
-## 9. Slash commands
+## 9. Settings window
+
+The gear opens a small movable window next to the main window (over it when there is no room), titled "Settings", with an X. Escape closes it. Every change is saved at once.
+
+- **Look**: Theme dropdown (8).
+- **Searching**: Languages dropdown: title, "All languages", "Only my language", divider, one checkbox per language shown in its own name (English, Deutsch, Français, Español (EU), Español (AL), Português, Italiano, Русский, 한국어, 简体中文, 繁體中文). Button text: "All languages", "Only my language", the one language, or "N languages". A change searches again like the search bar does. "Search again when I press any key" checkbox (auto search, 3.2).
+- **Messages**: "Saved message (this character)" edit box (placeholder `e.g. "Hi level 44 balance druid"`, saved while typing). "Whisper players when I invite them" checkbox and its message box: every invite sent from LFGogo (row menu, Group Invite, Who List) also whispers that message, when it is on and not empty, and not when the invite only asks your leader.
+- **Window**: "Replace Blizzard's LFG window" (6), "Send results to the companion app" (log export on/off, 11; disabled when the client can't write the log) and under it "Write them to disk at once" (the padding).
+- Bottom: **Reset window** (like `/lfgo resetwindow`) and **Show the tour**.
+
+## 10. Slash commands
 
 | Command                 | Does                                                   |
 | ----------------------- | ------------------------------------------------------ |
 | `/lfgo`                 | open or close the window                               |
 | `/lfgo replace`         | turn replacing Blizzard's window on or off             |
 | `/lfgo blizzard`        | open Blizzard's window once                            |
+| `/lfgo settings`        | open the settings window (also `options`, `config`)    |
 | `/lfgo tour`            | show the tour again                                    |
 | `/lfgo unhide`          | show every hidden player again                         |
 | `/lfgo resetwindow`     | window back to the middle at its normal size           |
@@ -275,7 +283,7 @@ Painted parts: window, insets (list, listing bar), wells (activity box, descript
 | `/lfgo export on\|off`  | turn the log export on or off                          |
 | `/lfgo export pump`     | turn the log padding on or off                         |
 
-## 10. Log export (companion protocol)
+## 11. Log export (companion protocol)
 
 Unchanged from the existing companion protocol, so `companion/` keeps working.
 
@@ -286,7 +294,7 @@ Unchanged from the existing companion protocol, so `companion/` keeps working.
 - Region from `GetCurrentRegion`: 1 us, 2 kr, 3 eu, 4 tw, 5 cn.
 - Settings in `LFGogoDB.export`: `enabled` (default on), `pump` (default on).
 
-## 11. Saved settings (`LFGogoDB`)
+## 12. Saved settings (`LFGogoDB`)
 
 | Key                         | Default                                         |
 | --------------------------- | ----------------------------------------------- |
@@ -306,3 +314,4 @@ Unchanged from the existing companion protocol, so `companion/` keeps working.
 | `point`, `size`             | none (centre, 960 × 560)                        |
 | `tourDone`                  | false                                           |
 | `export`                    | `{ enabled = true, pump = true }`               |
+| `inviteWhisper`             | `{ on = false, text = "" }`                     |

@@ -41,6 +41,7 @@ local DEFAULTS = {
 	size = false,
 	tourDone = false,
 	export = { enabled = true, pump = true },
+	inviteWhisper = { on = false, text = "" },   -- whisper players you invite
 }
 
 local function Fill(target, defaults)

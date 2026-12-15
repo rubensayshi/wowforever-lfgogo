@@ -22,7 +22,11 @@ function A.setFilters(t)
 end
 
 function A.openActivityMenu() ns.Win.frame.actDD:Open() end
-function A.openLanguageMenu() ns.Win.frame.langDD:Open() end
+function A.openSettings() if not ns.Settings.IsShown() then ns.Settings.Toggle() end end
+function A.openLanguageMenu()
+	A.openSettings()
+	ns.Settings.frame.langDD:Open()
+end
 
 function A.row(name)
 	for _, c in ipairs({ ns.Win.frame.list:GetChildren() }) do

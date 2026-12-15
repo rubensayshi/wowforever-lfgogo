@@ -33,9 +33,9 @@ local function Steps()
 		  text = L["A better Looking For Group window."] .. "\n\n" .. L["This short tour shows you how it works."] },
 		{ title = L["Search"], at = function() return Span("search", f.catDD, f.searchBtn) end,
 		  text = string.format(L["Pick a category and a dungeon, then press %s to see who's looking for a group."], White(L["Search"]))
-			.. "\n\n" .. L["Choose which languages to search in the language menu next to it."]
+			.. "\n\n" .. L["Pick the languages to search in under Settings (the gear at the top)."]
 			.. "\n" .. L["While it's open, it searches again by itself about every 5 seconds as you play."]
-			.. " " .. L["You can turn it off with the box next to Search."] },
+			.. " " .. L["You can turn that off in Settings."] },
 		{ title = L["Your listing"], at = function() return f.listingBar end,
 		  text = string.format(L["%s puts you in the list so groups can find you."], White(L["List Myself"]))
 			.. "\n" .. string.format(L["%s takes you out again."], White(L["Delist"]))
@@ -54,7 +54,7 @@ local function Steps()
 			.. "\n\n" .. L["Drag the bottom-right corner to make the window bigger."] },
 		{ title = L["The buttons"], at = function() return Span("buttons", f.whisperBtn, f.hiddenBtn) end,
 		  text = L["These work on the listing you clicked."]
-			.. "\n\n" .. White(L["Send Saved Message"]) .. "  -  " .. L["whisper the message you saved in List Myself"]
+			.. "\n\n" .. White(L["Send Saved Message"]) .. "  -  " .. L["whisper the message you saved in Settings"]
 			.. "\n" .. White(L["Hide"]) .. "  -  " .. L["never show this player again"]
 			.. "\n" .. White(L["Hidden"]) .. "  -  " .. L["bring hidden players back"]
 			.. "\n\n" .. string.format(L["Press %s at the top to see this tour again."], White("?")) },

@@ -7,6 +7,7 @@ local HELP = {
 	{ "", L["open or close the window"] },
 	{ "replace", L["turn replacing Blizzard's LFG window on or off"] },
 	{ "blizzard", L["open Blizzard's window once"] },
+	{ "settings", L["open the settings"] },
 	{ "tour", L["show the tutorial again"] },
 	{ "unhide", L["show players you hid"] },
 	{ "resetwindow", L["put the window back in the middle at its normal size"] },
@@ -25,6 +26,7 @@ local COMMANDS = {
 		ns.Win.Show()
 		ns.Tour.Start()
 	end,
+	settings = function() ns.Settings.Toggle() end,
 	unhide = function() ns.UnhideAll() end,
 	resetwindow = function() ns.Win.ResetPosition() end,
 	version = function() ns.Print(string.format(L["Version %s"], ns.version)) end,
@@ -35,6 +37,8 @@ local COMMANDS = {
 	end,
 }
 COMMANDS.tutorial = COMMANDS.tour
+COMMANDS.options = COMMANDS.settings
+COMMANDS.config = COMMANDS.settings
 COMMANDS.reset = COMMANDS.resetwindow
 COMMANDS.v = COMMANDS.version
 
