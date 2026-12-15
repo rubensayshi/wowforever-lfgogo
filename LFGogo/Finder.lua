@@ -46,6 +46,20 @@ function Finder.Selected() return Res.ById(selectedID) end
 -------------------------------------------------------------------------------
 -- Row tooltip and menu
 -------------------------------------------------------------------------------
+-- "2 zones from Scarlet Monastery: Graveyard" (a group: its farthest member)
+local function DistanceLine(tip, e)
+	local d, aid = ns.Nearby.Distance(e, not e.isSolo)
+	if d == nil then return end
+	local where = aid and Act.Full(aid) or L["the dungeon"]
+	local text
+	if d == false then text = string.format(L["Far from %s"], where)
+	elseif d == 0 then text = string.format(L["At %s"], where)
+	elseif d == 1 then text = string.format(L["1 zone from %s"], where)
+	else text = string.format(L["%d zones from %s"], d, where) end
+	if not e.isSolo then text = text .. " " .. L["(farthest member)"] end
+	tip:AddLine(text, ns.Nearby.RGB(d))
+end
+
 local function EntryTooltip(row, e)
 	local tip = GameTooltip
 	tip:SetOwner(row, "ANCHOR_RIGHT")
@@ -59,6 +73,7 @@ local function EntryTooltip(row, e)
 		local can = ns.RoleList(e.roles)
 		if can ~= "" then tip:AddLine(L["Can play:"] .. " " .. can, 0.8, 0.8, 0.8) end
 		if e.area then tip:AddLine(e.area, 0.6, 0.6, 0.6) end
+		DistanceLine(tip, e)
 	else
 		if e.numFriends > 0 then
 			tip:AddLine(string.format(e.numFriends == 1 and L["%d friend in this group"] or L["%d friends in this group"], e.numFriends), 0.4, 0.8, 1)
@@ -70,13 +85,19 @@ local function EntryTooltip(row, e)
 		for _, m in ipairs(e.members) do
 			local role = m.role and ns.ROLE_NAME[m.role] or ""
 			local right = role
-			if m.area then right = m.area .. (role ~= "" and ("  " .. ns.Color(role, 0.53, 0.53, 0.53)) or "") end
+			if m.area then
+				right = m.area .. (role ~= "" and ("  " .. ns.Color(role, 0.53, 0.53, 0.53)) or "")
+				local d = ns.Nearby.AreaDistance(e, m.area)
+				local tag = ns.Nearby.Tag(d)
+				if tag then right = ns.Color(tag, ns.Nearby.RGB(d)) .. " " .. right end
+			end
 			local left = (m.isLeader and ns.Gold("*") .. " " or "  ") .. (m.name or "?") .. "  " .. ns.Color(m.level or "", 0.67, 0.67, 0.67)
 			local r, g, b = ns.ClassRGB(m.class)
 			tip:AddDoubleLine(left, right, r, g, b, 0.7, 0.7, 0.7)
 		end
 		local need = ns.RoleList(e.needs)
 		if need ~= "" then tip:AddLine(L["Needs:"] .. " " .. need, 0.4, 1, 0.4) end
+		DistanceLine(tip, e)
 	end
 	if e.comment ~= "" then
 		tip:AddLine(" ")
@@ -363,7 +384,16 @@ local function DrawEntry(row, e, index)
 	row.activity:SetTextColor(r, g, b)
 	row.activity:Show()
 
-	row.zone:SetText(e.area or "")
+	-- zone, led by how many zones away from the dungeon it is
+	local zone = e.area or ""
+	local d = ns.Nearby.Distance(e, not e.isSolo)   -- a group: its farthest member
+	local tag = ns.Nearby.Tag(d)
+	if tag and not dim then
+		zone = ns.Color(tag, ns.Nearby.RGB(d)) .. " " .. zone
+	elseif tag then
+		zone = tag .. " " .. zone
+	end
+	row.zone:SetText(zone)
 	if dim then row.zone:SetTextColor(0.4, 0.4, 0.4) else row.zone:SetTextColor(0.85, 0.85, 0.85) end
 	row.zone:Show()
 
@@ -502,6 +532,9 @@ end
 
 local function Changed()
 	Finder.UpdateSearchBar()
+	-- the picked activities filter and label the rows we have at once
+	for _, e in ipairs(Res.list) do Res.Label(e) end
+	Finder.Refresh()
 	Res.AutoSearch()
 end
 
@@ -833,7 +866,7 @@ local function BuildFilterBar()
 
 	f.nearbyCheck = UI.Check(bar, L["Nearby"], function(v) fl.nearby = v; FiltersChanged() end)
 	f.nearbyCheck:SetPoint("LEFT", f.styleDD, "RIGHT", 16, 0)
-	UI.Tip(f.nearbyCheck, L["Nearby"], L["Only players and groups that are in the dungeon's zone, or one zone away from it."])
+	UI.Tip(f.nearbyCheck, L["Nearby"], L["Only players and groups that are in the dungeon's zone, or one zone away from it (0 or 1 in the Zone column)."])
 
 	f.wordsBtn = UI.Button(bar, L["Hide words"], 80, 22)
 	f.wordsBtn:SetPoint("LEFT", f.nearbyCheck.label, "RIGHT", 10, -1)

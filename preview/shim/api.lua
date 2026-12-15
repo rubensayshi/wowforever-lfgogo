@@ -27,6 +27,7 @@ function StopSound() end
 
 function GetLocale() return W.locale or "enUS" end
 function GetRealmName() return P.realm end
+function GetCurrentRegion() return P.region or 1 end   -- 1 us, 3 eu
 function GetNormalizedRealmName() return (P.realm:gsub("%s", "")) end
 function GetBuildInfo() return W.toc.Version or "1.0.0", "0", "", tonumber(W.toc.Interface) or 0 end
 function InCombatLockdown() return P.inCombat and true or false end
@@ -127,6 +128,18 @@ C_Discord = { IsVoiceEnabled = function() return false end }
 C_VoiceChat = { GetActiveChannelID = function() return nil end, GetActiveVoiceProviderID = function() return 0 end }
 C_GuildInfo = { GetGuildTabardInfo = function() return nil end }
 C_PartyInfo = { InviteUnit = function(name) note("Invite sent to " .. tostring(name)) end }
+
+-- The game writes these to Logs\General.log for the companion app. Here an
+-- Armory lookup shows up in chat; padding and search results are dropped.
+C_Log = {
+	LogMessage = function(line)
+		line = tostring(line)
+		if line:find('"t":"lookup"', 1, true) then
+			local name = line:match('"name":"([^"]*)"') or "?"
+			note("Armory lookup for " .. name .. " (written to the log for the companion)")
+		end
+	end,
+}
 InviteUnit = C_PartyInfo.InviteUnit
 
 local function whisper(text, chatType, _, target)

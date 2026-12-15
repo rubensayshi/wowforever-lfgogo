@@ -56,12 +56,13 @@ A listing that has you in it always shows. Otherwise, it is hidden when any of t
 2. its description or leader name contains one of your hide words (case-insensitive, part of a word counts);
 3. it is delisted and "hide delisted" is on (always on, there is no control for it);
 4. it is a player and Players is off, or a group and Groups is off;
-5. role buttons are on and it matches none of them: a player must be able to play the role, a group must still need it;
-6. classes are picked and none of its classes is picked;
-7. its level (the leader's, else the average) is outside the min or max level;
-8. playstyles are picked and its playstyle is not one of them;
-9. Nearby is on and it is not near the dungeon (2.5);
-10. Find text is set and found in none of: leader name, description, activity text, zone, any member's name or zone.
+5. activities are picked in the Activity menu and it is listed for none of them (so a pick applies at once, also to rows from an older search);
+6. role buttons are on and it matches none of them: a player must be able to play the role, a group must still need it;
+7. classes are picked and none of its classes is picked;
+8. its level (the leader's, else the average) is outside the min or max level;
+9. playstyles are picked and its playstyle is not one of them;
+10. Nearby is on and it is not near the dungeon (2.5);
+11. Find text is set and found in none of: leader name, description, activity text, zone, any member's name or zone.
 
 Reset clears roles, classes, level range, playstyles, Nearby and Find, and turns Groups and Players back on.
 Hide words and hidden players are not touched by Reset.
@@ -72,14 +73,16 @@ Hide words and hidden players are not touched by Reset.
 - Clicking a column header sorts by it; clicking it again flips the order. The first direction is ascending for text columns (name, class, role, activity, style, zone) and descending for numbers.
 - Always first, before the chosen key: your own listing, then live before delisted, then listings with friends or guild mates. Ties go to the older listing, then the lower id.
 
-### 2.5 Nearby
+### 2.5 Distance and Nearby
 
-A listing is "nearby" when its leader or any member stands in the zone of the dungeon's entrance (or inside the dungeon), or in a zone that borders it on foot.
+A listing's distance is how many zone borders its leader or closest member has to cross on foot to reach the zone of the dungeon's entrance: 0 in that zone (or inside the dungeon), 1 in a bordering zone, and so on. A known zone that can't be reached on foot (another continent) is "far"; an unknown zone or dungeon has no distance.
+A listing is "nearby" when its distance is 0 or 1 (for a group: its closest member).
+The distance is shown whether or not the Nearby filter is on: in the Zone column and the tooltip's distance line a group shows its farthest member, and the tooltip puts each member's own distance before their zone.
 
 - Data: a table of classic zones by area id (English name + bordering zones) and a table of dungeons and raids by instance map id (entrance zones + English names). Blackrock Mountain's instances count as Blackrock Mountain, Burning Steppes and Searing Gorge.
 - Names are matched in lower case. Localised names come from `C_Map.GetAreaInfo` and `GetRealZoneText(instanceID)` (the latter only if it answers differently per instance); the English names are the fallback.
 - An activity's place: its `mapID` if known, else the longest known name found in its full or short name (so "Scarlet Monastery: Library" works).
-- Only the activities you search for are checked when the listing has some of them; all of its activities otherwise. No known place or zone means not nearby.
+- Only the activities you search for are checked when the listing has some of them; all of its activities otherwise. Distances are counted outward from the entrance zone(s) over the border table. No known place or zone means not nearby.
 
 ### 2.6 Whisper marks
 
@@ -150,7 +153,7 @@ Headers in the old Who-list tab style, gold text, white with a sort arrow on the
 | Class    | 92         | class icon + class name                                                                                          |
 | Roles    | 84         | a player's roles; for a group one icon per member by role (tank, healer, damage order), up to 5                  |
 | Activity | 126        | activity text in its difficulty colour (light blue when it has no range)                                        |
-| Zone     | 98         | leader zone, light grey                                                                                          |
+| Zone     | 98         | distance tag (2.5: `0` to `8`, then `9+`, also for another continent; green to red) then the leader zone in light grey                     |
 | Group    | 96         | "solo" in grey; for up to 5-player activities a class icon per member (leader first, then by role) plus empty-slot icons; for raids "N/M" |
 | Style    | 78         | playstyle in green                                                                                               |
 | Listed   | 48         | age: `42s`, `5m`, `1h 5m`, ticking                                                                               |
@@ -170,8 +173,8 @@ Row clicks:
 Row tooltip (to the right of the row):
 
 - Name in class colour, "This listing was removed." in red when delisted, whisper times.
-- Player: "Your friend", "In your guild", "Level 30 Mage", "Can play: Tank, Healer", zone.
-- Group: friend and guild counts, "3/5 members", one line per member (`*` before the leader, name, level in grey, on the right zone and role), "Needs: Healer" in green.
+- Player: "Your friend", "In your guild", "Level 30 Mage", "Can play: Tank, Healer", zone, then the distance ("At Scarlet Monastery: Library", "2 zones from ...", "Far from ...") in the distance colour.
+- Group: friend and guild counts, "3/5 members", one line per member (`*` before the leader, name, level in grey, on the right zone and role), "Needs: Healer" in green, then the distance line with "(farthest member)". Each member line has that member's distance tag before the zone.
 - The description in quotes in gold, every activity (the ones you search for in light blue), "Playstyle: ...", "New player friendly", "Listed 5m ago", and the hint "Double-click to whisper. Right-click for options.".
 
 **Copy name** opens a small box at the cursor with the name selected: "Press Ctrl+C to copy". Typing cannot change it; Ctrl+C (or Cmd+C), Enter and Escape close it.

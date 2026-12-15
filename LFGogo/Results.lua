@@ -31,6 +31,23 @@ local function ReadMember(id, i)
 	}
 end
 
+-- the activities you search for go first in the activity text
+function Res.Label(e)
+	local mine, rest = {}, {}
+	for _, aid in ipairs(e.activityIDs) do
+		if ns.db.activities[aid] then mine[#mine + 1] = aid else rest[#rest + 1] = aid end
+	end
+	local shown = #mine > 0 and mine or rest
+	e.mainActivity = shown[1]
+	if #shown == 0 then
+		e.activityText = ""
+	elseif #shown == 1 then
+		e.activityText = Act.Short(shown[1])
+	else
+		e.activityText = Act.Short(shown[1]) .. " +" .. (#shown - 1)
+	end
+end
+
 local function Read(id)
 	local r = C_LFGList.GetSearchResultInfo(id)
 	if not r then return nil end
@@ -94,20 +111,7 @@ local function Read(id)
 		if e.roles[role] then e.roleRank = ns.ROLE_RANK[role]; break end
 	end
 
-	-- the activities you search for go first in the activity text
-	local mine, rest = {}, {}
-	for _, aid in ipairs(e.activityIDs) do
-		if ns.db.activities[aid] then mine[#mine + 1] = aid else rest[#rest + 1] = aid end
-	end
-	local shown = #mine > 0 and mine or rest
-	e.mainActivity = shown[1]
-	if #shown == 0 then
-		e.activityText = ""
-	elseif #shown == 1 then
-		e.activityText = Act.Short(shown[1])
-	else
-		e.activityText = Act.Short(shown[1]) .. " +" .. (#shown - 1)
-	end
+	Res.Label(e)
 
 	local cap = 5
 	for _, aid in ipairs(e.activityIDs) do cap = math.max(cap, Act.MaxPlayers(aid)) end
@@ -200,6 +204,16 @@ function Res.Passes(e)
 	if Res.WordHit(e) then return false end
 	if f.hideDelisted and e.delisted then return false end
 	if e.isSolo and not f.players then return false end
+
+	-- picked activities apply at once, also to rows from an older search
+	-- (the game only lets us search again from a click or key press)
+	if next(ns.db.activities) then
+		local hit = false
+		for _, aid in ipairs(e.activityIDs) do
+			if ns.db.activities[aid] then hit = true; break end
+		end
+		if not hit then return false end
+	end
 	if not e.isSolo and not f.groups then return false end
 
 	if next(f.roles) then

@@ -179,36 +179,74 @@ local function PlaceOfActivity(activityID)
 	return place or nil
 end
 
--- [zone id] = true for the dungeon's zone(s) and everything bordering them
-local nearCache = setmetatable({}, { __mode = "k" })
-local function NearSet(place)
-	local set = nearCache[place]
-	if not set then
-		set = {}
-		for _, id in ipairs(place) do
-			set[id] = true
-			local z = ZONES[id]
-			if z then for i = 2, #z do set[z[i]] = true end end
-		end
-		nearCache[place] = set
-	end
-	return set
-end
-
-local function AreaIsNear(area, near)
-	local place = PlaceOfArea(area)
-	if not place then return false end
+-- [zone id] = how many zone borders you cross from there to reach the
+-- dungeon's zone(s): 0 for the zone itself, 1 for a bordering zone, and so on.
+-- Walks the border lists outward from the dungeon. Zones on another
+-- continent are not in it.
+local hopCache = setmetatable({}, { __mode = "k" })
+local function Hops(place)
+	local hops = hopCache[place]
+	if hops then return hops end
+	hops = {}
+	local queue = {}
 	for _, id in ipairs(place) do
-		if near[id] then return true end
+		if hops[id] == nil then
+			hops[id] = 0
+			queue[#queue + 1] = id
+		end
 	end
-	return false
+	local i = 1
+	while queue[i] do
+		local id = queue[i]
+		local z = ZONES[id]
+		if z then
+			for k = 2, #z do
+				local next = z[k]
+				if hops[next] == nil then
+					hops[next] = hops[id] + 1
+					queue[#queue + 1] = next
+				end
+			end
+		end
+		i = i + 1
+	end
+	hopCache[place] = hops
+	return hops
 end
 
--- Is this listing near what it is listed for? A player: where they are.
--- A group: where any of its members is. Looks at the activities you search
--- for when the listing has some of those, at all of its activities otherwise.
--- Listings without a known place or zone are not nearby.
-function Nearby.Is(e)
+-- hops from a zone text to the dungeon: a number, false when the zone is
+-- known but can't be reached on foot (another continent), nil when unknown
+local function AreaHops(area, hops)
+	local place = PlaceOfArea(area)
+	if not place then return nil end
+	local best = false
+	for _, id in ipairs(place) do
+		local h = hops[id]
+		if h and (not best or h < best) then best = h end
+	end
+	return best
+end
+
+local function Closer(a, b)
+	if a == nil then return b end
+	if b == nil then return a end
+	if a == false then return b end
+	if b == false then return a end
+	return math.min(a, b)
+end
+
+-- the farther of two distances; unknown (nil) counts as nothing,
+-- another continent (false) as the farthest
+local function Farther(a, b)
+	if a == nil then return b end
+	if b == nil then return a end
+	if a == false or b == false then return false end
+	return math.max(a, b)
+end
+
+-- The activities to measure against: the ones you search for when the
+-- listing has some of those, all of its activities otherwise.
+local function EachPlace(e, fn)
 	local picked
 	for _, id in ipairs(e.activityIDs) do
 		if ns.db.activities[id] then picked = true; break end
@@ -216,14 +254,63 @@ function Nearby.Is(e)
 	for _, id in ipairs(e.activityIDs) do
 		if not picked or ns.db.activities[id] then
 			local place = PlaceOfActivity(id)
-			if place then
-				local near = NearSet(place)
-				if AreaIsNear(e.area, near) then return true end
-				for _, m in ipairs(e.members) do
-					if AreaIsNear(m.area, near) then return true end
-				end
-			end
+			if place then fn(id, Hops(place)) end
 		end
 	end
-	return false
+end
+
+-- Runs measure(hops) per activity and keeps the closest result.
+local function Best(e, measure)
+	local best, bestActivity
+	EachPlace(e, function(id, hops)
+		local d = measure(hops)
+		local was = best
+		best = Closer(best, d)
+		if best ~= was or not bestActivity then bestActivity = id end
+	end)
+	return best, bestActivity
+end
+
+-- How far is this listing from what it is listed for, in zone borders?
+-- A player: where they are. A group: its closest member, or with
+-- farthest = true its farthest one. Returns the hops (a number; false =
+-- known zone but not reachable on foot; nil = unknown) and the activity.
+function Nearby.Distance(e, farthest)
+	local pick = farthest and Farther or Closer
+	return Best(e, function(hops)
+		local d = AreaHops(e.area, hops)
+		for _, m in ipairs(e.members) do d = pick(d, AreaHops(m.area, hops)) end
+		return d
+	end)
+end
+
+-- How far one zone text (a group member's) is from what the listing is for.
+function Nearby.AreaDistance(e, area)
+	return (Best(e, function(hops) return AreaHops(area, hops) end))
+end
+
+-- Colour for a distance: green next to the dungeon, through yellow and
+-- orange to red when it's far or on another continent.
+local SHADES = {
+	[0] = { 0.25, 1, 0.25 },
+	[1] = { 0.6, 1, 0.3 },
+	[2] = { 1, 0.9, 0.2 },
+	[3] = { 1, 0.6, 0.15 },
+}
+function Nearby.RGB(d)
+	local c = type(d) == "number" and (SHADES[d] or { 1, 0.35, 0.25 }) or { 1, 0.35, 0.25 }
+	return c[1], c[2], c[3]
+end
+
+-- Short tag for the Zone column: "0", "1", "2"... up to "9+" (also for
+-- another continent), nil when the zone or the dungeon's place is unknown.
+function Nearby.Tag(d)
+	if type(d) == "number" and d < 9 then return tostring(d) end
+	if d ~= nil then return "9+" end
+end
+
+-- Nearby: in the dungeon's zone, or one zone away from it.
+function Nearby.Is(e)
+	local d = Nearby.Distance(e)
+	return type(d) == "number" and d <= 1
 end
