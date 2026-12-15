@@ -21,7 +21,6 @@ Window.lua
 Finder.lua
 Editor.lua
 Settings.lua
-WhoTab.lua
 Invite.lua
 Blizzard.lua
 Tour.lua

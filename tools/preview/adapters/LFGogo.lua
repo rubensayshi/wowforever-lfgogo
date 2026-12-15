@@ -40,7 +40,6 @@ function A.rightClickRow(name) S.click(A.row(name), "RightButton") end
 function A.selectRow(name) S.click(A.row(name)) end
 
 function A.openListingEditor() ns.Editor.Toggle() end
-function A.showWho(query) ns.Win.SelectTab(2); ns.WhoTab.Search(query) end
 function A.startTour(step)
 	ns.Tour.Start()
 	for _ = 2, step or 1 do ns.Tour.Go(1) end

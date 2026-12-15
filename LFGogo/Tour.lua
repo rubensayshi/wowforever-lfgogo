@@ -55,11 +55,10 @@ local function Steps()
 		{ title = L["The buttons"], at = function() return Span("buttons", f.whisperBtn, f.hiddenBtn) end,
 		  text = L["These work on the listing you clicked."]
 			.. "\n\n" .. White(L["Saved msg"]) .. "  -  " .. L["whisper the message you saved in Settings"]
-			.. "\n" .. White(L["Hide"]) .. "  -  " .. L["never show this player again"]
+			.. "\n" .. White(L["Hide 1h"]) .. "  -  " .. L["hide this player for an hour"]
+			.. "\n" .. White(L["Hide ~"]) .. "  -  " .. L["never show this player again"]
 			.. "\n" .. White(L["Hidden"]) .. "  -  " .. L["bring hidden players back"]
 			.. "\n\n" .. string.format(L["Press %s at the top to see this tour again."], White("?")) },
-		{ title = L["Who List"], at = function() return Span("tabs", f.tabs[1], f.tabs[2]) end,
-		  text = L["Switch to the Who List to look up players by name, guild, zone or level."] },
 	}
 end
 
@@ -147,7 +146,6 @@ function Tour.Start()
 	if not ns.Win.frame then return end
 	if not box then Build() end
 	ns.Editor.Close()
-	if ns.Win.tab ~= 1 then ns.Win.SelectTab(1) end
 	steps, step = Steps(), 0
 	box.never:SetChecked(ns.db.tourDone and true or false)
 	box:Show()

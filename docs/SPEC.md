@@ -6,7 +6,7 @@ To see it, run the interactive preview in `preview/`, or render screenshots with
 
 ## 1. Overview
 
-- One movable, resizable window with two tabs at the bottom: **Group Finder** and **Who List**.
+- One movable, resizable window: the Group Finder. (Earlier versions had a Who List tab; it was dropped, /who is left to the game.)
 - It replaces Blizzard's Looking For Group window: the LFG key and anything else that opens Blizzard's window opens ours instead (can be turned off).
 - Extras around the window: a listing editor ("List Myself"), a settings window, a group panel under party invites, a guided tour, colour themes, and a log export for the companion app.
 - Slash commands: `/lfgo` and `/lfgogo`. Saved variable: `LFGogoDB` (account wide).
@@ -95,12 +95,12 @@ The distance is shown whether or not the Nearby filter is on: under the name and
 
 A search result's zone can be old or missing. **Check location(s)** in the row menu asks /who where the leader and every member (not you) are now.
 
-- The game only sends a /who from a click or key press, and the server throttles them. So the names wait in a queue: the menu click sends the first, then every click on a row and every key press while the window is open on the Group Finder tab sends the next, at most one every 10 seconds. A key press that sends a /who does not also search. Names checked in the last 30 seconds are not queued again. Closing the window drops the queue.
-- Each /who is `n-"Name"` with results to the UI, not chat. The result whose name matches gives the zone; none means "not found" (offline or no such name). A /who with no answer in 8 seconds is given up. Who results go back to the UI only while the Who List shows. If Blizzard's window opens for these results, it is closed again without touching ours (6).
+- The game only sends a /who from a click or key press, and the server throttles them. So the names wait in a queue: the menu click sends the first, then every click on a row and every key press while the window is open sends the next, at most one every 10 seconds. A key press that sends a /who does not also search. Names checked in the last 30 seconds are not queued again. Closing the window drops the queue.
+- Each /who is `n-"Name"` with results to the UI, not chat. The result whose name matches gives the zone; none means "not found" (offline or no such name). A /who with no answer in 8 seconds is given up. After it, who results go back to chat. If Blizzard's window opens for these results, it is closed again without touching ours (5).
 - A zone found this way replaces the search result's zone of that player (leader or member) for 10 minutes, also in later searches, so the zone under the name, distances (2.5) and Nearby use it.
 - Progress: the search status line adds "Location check: N left (press any key)"; the row tooltip shows "Checking location: N to go, next in 7s (press any key)", or once done "Location checked 20s ago" plus ", N not found (offline?)".
 
-## 3. Main window, Group Finder tab
+## 3. Main window (Group Finder)
 
 Default size 960 × 560, at least 960 × 420, at most 1600 × 1200 and never bigger than the screen minus 20 px.
 Position and size are saved. Escape closes it. It opens and closes with sounds like the character panel.
@@ -119,7 +119,7 @@ From top to bottom:
 The search bar and the filter bar (3.4) share one framed panel, with a faint line between the search row and the filter rows.
 
 Left to right: **Category** dropdown, **Activity** dropdown, **Search** button, then one status line next to it: "Searching...", "Press Search to update" (green, only when auto search is off and the results are out of date), "Updated 12s ago", ticking every second.
-Search languages and auto search are set in the settings window (9).
+Search languages and auto search are set in the settings window (8).
 
 Dropdowns look like the old vanilla dropdown (left/middle/right art, arrow on the right, centred text), or in the flat themes a flat dark box with a thin line and left-aligned text. They open our own menu below them. A second click on the button closes the menu.
 
@@ -127,7 +127,7 @@ Dropdowns look like the old vanilla dropdown (left/middle/right art, arrow on th
 - Activity menu: "Your listing" (green, only while listed: searches for what you are listed for), "Clear (search all)", a "Show all levels" checkbox (the menu rebuilds at once), a divider, then one checkbox per activity in its difficulty colour with `(lo-hi)` in grey. Text on the button: "All activities", the short name of the single pick, or "N activities selected".
 - Search: needs a category. Searches the picked activities, or all of the category's (level filtered) activities when none is picked, in the languages picked in settings (your own when none is picked). The button greys out for 2 seconds. Starting a search clears the selection and scrolls to the top.
 
-Auto search: the game only allows a search from a key press or click. While the window is open on the Group Finder tab (and the listing editor is closed), any key press searches again, at most every 5 seconds, without swallowing the key. Changing category, activity or language also searches (at most every 3 seconds). Opening the window with the LFG key searches when the last search is 5 seconds old. The status line does not hint at this; it keeps showing "Updated 12s ago". In combat the key listener is switched off.
+Auto search: the game only allows a search from a key press or click. While the window is open (and the listing editor is closed), any key press searches again, at most every 5 seconds, without swallowing the key. Changing category, activity or language also searches (at most every 3 seconds). Opening the window with the LFG key searches when the last search is 5 seconds old. The status line does not hint at this; it keeps showing "Updated 12s ago". In combat the key listener is switched off.
 
 ### 3.3 Your listing
 
@@ -197,7 +197,7 @@ Row tooltip (to the right of the row):
 Left to right, all working on the selected row:
 
 - **Whisper**: opens a whisper to them.
-- **Saved msg**: whispers your saved message (9) at once and prints what was sent; disabled when none is saved. Tooltip shows the message, or how to set it.
+- **Saved msg**: whispers your saved message (8) at once and prints what was sent; disabled when none is saved. Tooltip shows the message, or how to set it.
 - **Invite**: invites a selected player (not groups). When you are in a group without lead or assist it reads **Suggest** and the tooltip explains the leader gets asked.
 - **Hide 1h**: hides the selected leader for an hour; they come back by themselves when it runs out (also across reloads).
 - **Hide ~**: hides the selected leader for good.
@@ -219,19 +219,7 @@ Buttons grow to fit their text.
 - Starting values: from your current listing, else from the activities you search for, playstyle "Relaxed", voice from the active voice channel, roles from `C_LFGListRoles.GetRoles`.
 - Submit checks: only the leader may change a group listing, at least one activity, at least one role when solo. Then it sets your roles, creates or updates the listing, closes, and points the search filter at the listed activities ("Press Search to update", because the click was spent on the listing).
 
-## 4. Who List tab
-
-- In a framed panel: a search box ("Name, guild, zone or level (like 30-40)") and a **Who** button; Enter also searches. A tip line after it: "Tip: g-Guild, z-Zone, c-Class, r-Race, or a level like 25-30".
-- Columns Name (228, class icon + class-coloured name + whisper mark), Lvl (36), Class (84), Race (84), Guild (160, `<Guild>`), Zone (rest). Sortable like the group list; default level descending; ties by name.
-- Rows 20 px, same look as the group list. Tooltip: name, "Level 30 Human Mage", guild in green, zone, the click hint.
-- Right click: Whisper, Invite (or Suggest Invite), Add Friend, Armory. Double click whispers.
-- Bottom: Whisper, Invite, Add Friend, and "N players found" or "N players found (showing 50)".
-- While the tab is shown, who results go to the UI, not chat. A `/who` typed in chat (only chat-origin searches, not other addons' hidden ones) opens our window on this tab with that text, when replacing Blizzard's window is on.
-- The Group Finder controls hide on this tab; the listing editor closes.
-
-Tabs look like the old character-panel tabs: the active one bright and slightly raised, the other dimmed. In the flat themes they are flat boxes side by side, the active one lighter.
-
-## 5. Invite panel
+## 4. Invite panel
 
 While you are listed, a party invite shows a panel under Blizzard's invite popup with who is in that group, taken from your last search:
 
@@ -241,24 +229,24 @@ While you are listed, a party invite shows a panel under Blizzard's invite popup
 - "Needs: ..." in green from the role popup's role flags.
 - It only reads Blizzard's popups (the role popup via a secure hook on its update function, the plain party invite dialog one frame after the event), never clicks anything, and hides with the popup. New results refresh it.
 
-## 6. Replacing Blizzard's window
+## 5. Replacing Blizzard's window
 
 - The LFG key binding gets an override that clicks a hidden button of ours, so our window toggles instead (works in combat). Redone when bindings change, delayed until combat ends.
-- When Blizzard's window shows anyway (micro button, minimap), it is made invisible at once and closed on the next frame, and ours toggles. When it popped up because of who results, ours opens on the Who List instead.
+- When Blizzard's window shows anyway (micro button, minimap), it is made invisible at once and closed on the next frame, and ours toggles. When it popped up on its own Who tab (who results), it is left alone.
 - **Blizzard UI** opens Blizzard's window once: through a secure button over ours that clicks Blizzard's minimap LFG button (so Blizzard's window is not tainted), else by calling its show function.
 - `/lfgo replace` turns the whole takeover on or off.
 - **Report...** guide: addons cannot report. It prints how to do it, makes the Blizzard UI button pulse, then outlines Blizzard's Browse tab and then the row of that listing ("Right-click, then Report", or "Scroll to find <name>"). It stops after 3 minutes, after a report, or when you close Blizzard's window.
 - Never open Blizzard's shared menu frames (`MenuUtil`): all menus are our own frames.
 
-## 7. Tour
+## 6. Tour
 
 A guided tour: a pulsing gold outline around one part of the window and a callout box beside the window (on the side with room) with a step counter, title, text, **Previous**, **Skip**, **Next** (**Finish** on the last) and "Don't show this again".
-Steps: welcome (centred), search bar, your listing, filter bar, column headers, the list, the bottom buttons, the tabs. Steps whose target is hidden are skipped.
+Steps: welcome (centred), search bar, your listing, filter bar, column headers, the list, the bottom buttons. Steps whose target is hidden are skipped.
 It runs once on the first open, from `?` and from `/lfgo tour`; closing the window ends it.
 
-## 8. Themes
+## 7. Themes
 
-Picked in the settings window (9). The theme repaints everything at once, no reload, and is saved.
+Picked in the settings window (8). The theme repaints everything at once, no reload, and is saved.
 
 | Theme         | Look                                                                             |
 | ------------- | -------------------------------------------------------------------------------- |
@@ -271,19 +259,19 @@ Picked in the settings window (9). The theme repaints everything at once, no rel
 | Guild colours | colours from your guild tabard (Classic when not in a guild)                     |
 | Shadow        | flat near-black panels with thin grey lines, flat buttons, title strip, white title |
 
-Painted parts: window, insets (list), wells (search and filter panel, activity box, description), solid panels (menus, popups, editor), title colour and place, plaque, title strip, watermark, and the widgets: buttons, dropdowns, column headers and tabs. The flat themes (Modern, Shadow) draw those widgets as flat boxes in colours taken from the theme's inset edge; the others use the game's art (red panel buttons and so on).
+Painted parts: window, insets (list), wells (search and filter panel, activity box, description), solid panels (menus, popups, editor), title colour and place, plaque, title strip, watermark, and the widgets: buttons, dropdowns, column headers. The flat themes (Modern, Shadow) draw those widgets as flat boxes in colours taken from the theme's inset edge; the others use the game's art (red panel buttons and so on).
 
-## 9. Settings window
+## 8. Settings window
 
 The gear opens a small movable window next to the main window (over it when there is no room), titled "Settings", with an X. Escape closes it. Every change is saved at once.
 
-- **Look**: Theme dropdown (8).
+- **Look**: Theme dropdown (7).
 - **Searching**: Languages dropdown: title, "All languages", "Only my language", divider, one checkbox per language shown in its own name (English, Deutsch, Français, Español (EU), Español (AL), Português, Italiano, Русский, 한국어, 简体中文, 繁體中文). Button text: "All languages", "Only my language", the one language, or "N languages". A change searches again like the search bar does. "Search again when I press any key" checkbox (auto search, 3.2).
-- **Messages**: "Saved message (this character)" edit box (placeholder `e.g. "Hi level 44 balance druid"`, saved while typing). "Whisper players when I invite them" checkbox and its message box: every invite sent from LFGogo (row menu, Group Invite, Who List) also whispers that message, when it is on and not empty, and not when the invite only asks your leader.
-- **Window**: "Replace Blizzard's LFG window" (6), "Send results to the companion app" (log export on/off, 11; disabled when the client can't write the log) and under it "Write them to disk at once" (the padding).
+- **Messages**: "Saved message (this character)" edit box (placeholder `e.g. "Hi level 44 balance druid"`, saved while typing). "Whisper players when I invite them" checkbox and its message box: every invite sent from LFGogo (row menu, Group Invite) also whispers that message, when it is on and not empty, and not when the invite only asks your leader.
+- **Window**: "Replace Blizzard's LFG window" (5), "Send results to the companion app" (log export on/off, 10; disabled when the client can't write the log) and under it "Write them to disk at once" (the padding).
 - Bottom: **Reset window** (like `/lfgo resetwindow`) and **Show the tour**.
 
-## 10. Slash commands
+## 9. Slash commands
 
 | Command                 | Does                                                   |
 | ----------------------- | ------------------------------------------------------ |
@@ -299,7 +287,7 @@ The gear opens a small movable window next to the main window (over it when ther
 | `/lfgo export on\|off`  | turn the log export on or off                          |
 | `/lfgo export pump`     | turn the log padding on or off                         |
 
-## 11. Log export (companion protocol)
+## 10. Log export (companion protocol)
 
 Unchanged from the existing companion protocol, so `companion/` keeps working.
 
@@ -310,7 +298,7 @@ Unchanged from the existing companion protocol, so `companion/` keeps working.
 - Region from `GetCurrentRegion`: 1 us, 2 kr, 3 eu, 4 tw, 5 cn.
 - Settings in `LFGogoDB.export`: `enabled` (default on), `pump` (default on).
 
-## 12. Saved settings (`LFGogoDB`)
+## 11. Saved settings (`LFGogoDB`)
 
 | Key                         | Default                                         |
 | --------------------------- | ----------------------------------------------- |

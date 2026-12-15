@@ -23,7 +23,7 @@ end
 local keyButton = CreateFrame("Button", "LFGogoKeyButton", UIParent)
 keyButton:SetScript("OnClick", function()
 	ns.Win.Toggle()
-	if ns.Win.IsShown() and ns.Win.tab == 1 then ns.Res.AutoSearch(5) end
+	if ns.Win.IsShown() then ns.Res.AutoSearch(5) end
 end)
 local bindingOwner = CreateFrame("Frame")
 local boundKeys, bindLater = "", false
@@ -51,8 +51,7 @@ ns.OnEvent("PLAYER_REGEN_ENABLED", function() if bindLater then Blizz.UpdateBind
 
 -------------------------------------------------------------------------------
 -- Blizzard's window opening anyway (micro button, minimap): hide it at once,
--- close it on the next frame and toggle ours instead. When it popped up for
--- who results, show ours on the Who List.
+-- close it on the next frame and toggle ours instead.
 -------------------------------------------------------------------------------
 local function HookWindow()
 	if Blizz.hooked or not LFGParentFrame then return end
@@ -68,15 +67,13 @@ local function HookWindow()
 			end)
 			return
 		end
+		-- it opened for /who results (its Who tab): leave it, that's Blizzard's
+		if frame.selectedTab == 3 then frame:SetAlpha(1); return end
 		local wasOpen = ns.Win.IsShown()
-		local forWho = ns.Win.tab == 2 or (ns.whoSentAt and GetTime() - ns.whoSentAt < 10) or frame.selectedTab == 3
 		C_Timer.After(0, function()
 			if InCombatLockdown() then frame:Hide() else HideUIPanel(frame) end
 			frame:SetAlpha(1)
-			if forWho then
-				if not wasOpen then ns.Win.Show() end
-				if ns.Win.tab ~= 2 then ns.Win.SelectTab(2) end
-			elseif wasOpen then
+			if wasOpen then
 				ns.Win.Hide()
 			else
 				ns.Win.Show()

@@ -121,8 +121,6 @@ ns.OnEvent("WHO_LIST_UPDATE", function()
 	if not waiting then return end
 	local w, area = waiting, nil
 	waiting = nil
-	-- a Who List search went out after ours: these results are its
-	if ns.whoSentAt and ns.whoSentAt > w.at then return end
 	local num = C_FriendList.GetNumWhoResults and C_FriendList.GetNumWhoResults() or 0
 	for i = 1, num or 0 do
 		local info = C_FriendList.GetWhoInfo(i)
@@ -132,8 +130,8 @@ ns.OnEvent("WHO_LIST_UPDATE", function()
 		end
 	end
 	seen[w.key] = { area = area, at = GetTime() }
-	-- who results go back to the UI only while our Who List shows
-	if C_FriendList.SetWhoToUi then C_FriendList.SetWhoToUi(ns.Win.IsShown() and ns.Win.tab == 2) end
+	-- who results go back to chat
+	if C_FriendList.SetWhoToUi then C_FriendList.SetWhoToUi(false) end
 	for _, e in ipairs(ns.Res.list) do Locate.Apply(e) end
 	ns.Emit("RESULTS")
 end)

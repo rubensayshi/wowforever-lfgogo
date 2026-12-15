@@ -2,11 +2,10 @@ local _, ns = ...
 local L = ns.L
 local UI = ns.UI
 
--- The main window: frame, title area, tabs, resize grip, and the pieces that
--- belong to both tabs. The tabs' own contents are built by Finder.lua (tab 1)
--- and WhoTab.lua (tab 2) into the pages made here.
+-- The main window: frame, title area, resize grip and the bottom row. Its
+-- contents are built by Finder.lua into the page made here.
 
-local Win = { tab = 1 }
+local Win = {}
 ns.Win = Win
 
 Win.W, Win.H = 960, 560          -- default and minimum width, default height
@@ -45,7 +44,6 @@ end
 local function Resized(w, h)
 	f.w, f.h = w, h
 	if ns.Finder and ns.Finder.Resize then ns.Finder.Resize(w, h) end
-	if ns.WhoTab and ns.WhoTab.Resize then ns.WhoTab.Resize(w, h) end
 end
 
 local function BuildChrome()
@@ -115,20 +113,6 @@ local function BuildBottom()
 		SavePosition()
 	end)
 	UI.Tip(f.grip, L["Drag to resize"])
-
-	f.tabs = {
-		UI.Tab(f, L["Group Finder"], function() Win.SelectTab(1) end),
-		UI.Tab(f, L["Who List"], function() Win.SelectTab(2) end),
-	}
-	-- the old tab art overlaps, flat tabs sit side by side
-	local function PlaceTabs()
-		local flat = ns.Theme().flat
-		f.tabs[1]:ClearAllPoints(); f.tabs[2]:ClearAllPoints()
-		f.tabs[1]:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 16, flat and 1 or 6)
-		f.tabs[2]:SetPoint("LEFT", f.tabs[1], "RIGHT", flat and 4 or -14, 0)
-	end
-	PlaceTabs()
-	ns.Listen("THEME", PlaceTabs)
 end
 
 -- While the window is open, any key press may search again (the game only
@@ -144,7 +128,7 @@ local function BuildKeyListener()
 		kb.armed = true
 	end
 	kb:SetScript("OnKeyDown", function()
-		if Win.tab ~= 1 or (ns.Editor and ns.Editor.IsShown()) then return end
+		if ns.Editor and ns.Editor.IsShown() then return end
 		-- one key press sends one thing: a queued location /who first
 		if ns.Locate.Pump() then return end
 		ns.Res.AutoSearch(5)
@@ -188,15 +172,10 @@ local function Build()
 	BuildChrome()
 	BuildBottom()
 
-	-- one page per tab, covering the window
-	f.pages = {}
-	for i = 1, 2 do
-		local page = CreateFrame("Frame", nil, f)
-		page:SetAllPoints()
-		f.pages[i] = page
-	end
-	ns.Finder.Build(f, f.pages[1])
-	ns.WhoTab.Build(f, f.pages[2])
+	-- the page the Group Finder is built on, covering the window
+	f.page = CreateFrame("Frame", nil, f)
+	f.page:SetAllPoints()
+	ns.Finder.Build(f, f.page)
 	if ns.Blizz and ns.Blizz.Attach then ns.Blizz.Attach(f) end
 	BuildKeyListener()
 
@@ -231,7 +210,6 @@ local function Build()
 		end
 		-- results of an earlier search (made elsewhere) are picked up too
 		if #ns.Res.list == 0 then ns.Res.Reload() end
-		if Win.tab == 2 and C_FriendList and C_FriendList.SetWhoToUi then C_FriendList.SetWhoToUi(true) end
 		ns.Finder.Update()
 		if not ns.db.tourDone and not Win.touredThisSession then
 			Win.touredThisSession = true
@@ -243,22 +221,9 @@ local function Build()
 		GameTooltip:Hide()
 		ns.Menu.Close()
 		ns.Locate.Clear()
-		if Win.tab == 2 and C_FriendList and C_FriendList.SetWhoToUi then C_FriendList.SetWhoToUi(false) end
 	end)
 
-	Win.SelectTab(1, true)
 	f:Hide()
-end
-
-function Win.SelectTab(id, quiet)
-	if not f then return end
-	Win.tab = id
-	for i, page in ipairs(f.pages) do page:SetShown(i == id) end
-	for i, t in ipairs(f.tabs) do t:SetActive(i == id) end
-	if id == 2 and ns.Editor then ns.Editor.Close() end
-	-- while the Who List shows, /who results come to the UI instead of chat
-	if not quiet and C_FriendList and C_FriendList.SetWhoToUi then C_FriendList.SetWhoToUi(id == 2) end
-	if id == 2 then ns.WhoTab.Update() else ns.Finder.Update() end
 end
 
 function Win.IsShown() return f ~= nil and f:IsShown() end
