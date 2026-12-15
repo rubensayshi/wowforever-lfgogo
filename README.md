@@ -9,7 +9,7 @@ Thanks to all the addon developers who inspired it, and special thanks to LfgBud
 
 1. Download `LFGogo.zip` from the [latest release](https://github.com/rubensayshi/wowforever-lfgogo/releases/latest) ([direct link](https://github.com/rubensayshi/wowforever-lfgogo/releases/latest/download/LFGogo.zip)).
 2. Unzip it into the game's `_forever_/Interface/AddOns` folder, so you get `Interface/AddOns/LFGogo`.
-3. Start the game (or restart it if it was running) and type `/lfgo`. `/lfgo help` lists the commands.
+3. In game, type `/reload` (or log in), then `/lfgo`. `/lfgo help` lists the commands.
 
 The companion app is on the same release page: `LFGogo-Companion-mac-arm64.zip` for a Mac with Apple Silicon, `lfgogo-companion-windows-x64.exe` for Windows.
 The Mac app is not signed, so right-click it and choose Open the first time.
