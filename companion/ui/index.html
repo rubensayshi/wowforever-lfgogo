@@ -56,6 +56,13 @@
 	.links { position: absolute; top: 30px; right: 7px; display: flex; flex-direction: column; gap: 4px; }
 	.links a { width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 4px; color: var(--dim); font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
 	.links a:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
+	#settings { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+	#settings[hidden] { display: none; }
+	#settings label { color: var(--dim); }
+	#logPath { flex: 1; min-width: 260px; width: auto; }
+	#settings .check { display: flex; align-items: center; gap: 5px; }
+	#settings .check input { width: auto; }
+	.status { cursor: pointer; }
 	.msg { margin-top: 10px; color: var(--dim); }
 	.msg.bad { color: var(--bad); }
 	.WARRIOR { color: #c79c6e; } .PALADIN { color: #f58cba; } .HUNTER { color: #abd473; } .ROGUE { color: #fff569; }
@@ -76,13 +83,25 @@
 		<input id="q" placeholder="Character name" autocomplete="off">
 		<button>Look up</button>
 		<button type="button" id="clear">Clear</button>
+		<button type="button" id="gear" title="Settings">⚙</button>
 	</form>
 </header>
+<div id="settings" hidden>
+	<label for="logPath">Game log</label>
+	<input id="logPath" spellcheck="false" placeholder="…\World of Warcraft\_forever_\Logs\General.log">
+	<button type="button" id="browse">Browse…</button>
+	<label for="region">Search region</label>
+	<select id="region"><option value="us">US</option><option value="eu">EU</option></select>
+	<label class="check"><input type="checkbox" id="autoOpen"> Open profiles in the browser</label>
+	<button type="button" id="save">Save</button>
+</div>
 <div id="hint">Right-click a player in LfgBuddy and choose Armory.</div>
 <div id="cards"></div>
 <script>
 const $ = id => document.getElementById(id);
-let lookups = [], info = { log: {}, session: null }, connected = false, newest = null;
+const { invoke } = window.__TAURI__.core;
+const { listen } = window.__TAURI__.event;
+let lookups = [], info = { log: {}, session: null, settings: {} }, newest = null;
 
 function el(tag, props, ...kids) {
 	const n = Object.assign(document.createElement(tag), props || {});
@@ -93,11 +112,12 @@ const fmt = n => (typeof n === "number" ? n.toLocaleString("en-US") : "–");
 
 function renderStatus() {
 	let text, ok = false;
-	if (!connected) text = "The companion is not running.";
+	if (!info.log.path) text = "Starting…";
 	else if (!info.log.found) text = "Log file not found: " + info.log.path;
 	else if (!info.session) { text = "Following the log. Waiting for the game."; ok = true; }
 	else { text = `${info.session.player} · ${info.session.realm || ""} (${(info.session.region || "?").toUpperCase()})`; ok = true; }
 	$("status").textContent = text;
+	$("q").placeholder = `Character name (${(info.settings && info.settings.region || "us").toUpperCase()})`;
 	$("dot").className = "dot" + (ok ? " ok" : "");
 }
 
@@ -105,10 +125,10 @@ function card(l) {
 	const r = l.result, p = r && r.profile;
 	const cls = (p && p.classId) || l.class || "";
 	const remove = el("button", { className: "x", title: "Remove", textContent: "×" });
-	remove.onclick = () => fetch("/remove?id=" + l.id, { method: "POST" });
+	remove.onclick = () => invoke("remove", { id: String(l.id) });
 	const kids = [remove];
 
-	const sub = p ? [`Level ${p.level}`, p.race, p.className].filter(Boolean).join(" ")
+	const sub = p ? [[`Level ${p.level}`, p.race, p.className].filter(Boolean).join(" "), p.ruleset, l.region.toUpperCase()].filter(Boolean).join(" · ")
 		: [l.level && "Level " + l.level, l.region.toUpperCase()].filter(Boolean).join(" · ");
 	kids.push(el("div", { className: "top" },
 		p && p.avatar ? el("img", { src: p.avatar, alt: "", loading: "lazy" }) : null,
@@ -165,42 +185,70 @@ function render() {
 	$("cards").replaceChildren(...[...lookups].sort(sorters[$("sort").value]).map(card));
 }
 
-const es = new EventSource("/events");
-es.onopen = () => { connected = true; renderStatus(); };
-es.onerror = () => { connected = false; renderStatus(); };
-es.addEventListener("init", e => {
-	const d = JSON.parse(e.data);
-	info = d; lookups = d.lookups;
-	renderStatus(); render();
+// links open in the default browser, not in this window
+document.addEventListener("click", e => {
+	const a = e.target.closest("a[href]");
+	if (!a) return;
+	e.preventDefault();
+	invoke("open_url", { url: a.href });
 });
-es.addEventListener("status", e => { info = JSON.parse(e.data); renderStatus(); });
-es.addEventListener("lookup", e => {
-	const d = JSON.parse(e.data);
+
+function showSettings(show) {
+	$("settings").hidden = !show;
+	if (show) {
+		$("logPath").value = info.settings.logPath || "";
+		$("autoOpen").checked = info.settings.autoOpen !== false;
+		$("region").value = info.settings.region || "us";
+	}
+}
+
+listen("status", e => { info = e.payload; renderStatus(); });
+listen("lookup", e => {
+	const d = e.payload;
 	lookups = [d.lookup, ...lookups.filter(x => x.id !== d.lookup.id && x.id !== d.replaces)];
 	newest = d.lookup.id;
 	render();
 });
-es.addEventListener("profile", e => {
-	const d = JSON.parse(e.data);
+listen("profile", e => {
+	const d = e.payload;
 	const l = lookups.find(x => x.id === d.id);
 	if (!l) return;
 	l.result = d.result; l.opened = d.opened;
 	render();
 });
-es.addEventListener("removed", e => {
-	const { id } = JSON.parse(e.data);
+listen("removed", e => {
+	const { id } = e.payload;
 	lookups = id === "all" ? [] : lookups.filter(x => String(x.id) !== id);
 	render();
 });
+invoke("snapshot").then(d => {
+	info = d; lookups = d.lookups;
+	renderStatus(); render();
+	// the log is checked a moment after start: offer the settings when it is missing then
+	setTimeout(() => { if (!info.log.found) showSettings(true); }, 1000);
+});
 
 $("sort").onchange = render;
-$("clear").onclick = () => fetch("/remove?id=all", { method: "POST" });
+$("clear").onclick = () => invoke("remove", { id: "all" });
+$("gear").onclick = () => showSettings($("settings").hidden);
+document.querySelector(".status").onclick = () => showSettings($("settings").hidden);
+$("browse").onclick = async () => {
+	const path = await invoke("pick_log");
+	if (path) $("logPath").value = path;
+};
+$("save").onclick = async () => {
+	try {
+		await invoke("set_settings", { settings: { logPath: $("logPath").value.trim(), autoOpen: $("autoOpen").checked, region: $("region").value } });
+		showSettings(false);
+	} catch (err) {
+		$("status").textContent = "Could not save the settings: " + err;
+	}
+};
 $("search").onsubmit = e => {
 	e.preventDefault();
 	const name = $("q").value.trim();
 	if (!name) return;
-	const region = info.session && info.session.region || (lookups[0] && lookups[0].region) || "";
-	fetch(`/lookup?name=${encodeURIComponent(name)}&region=${encodeURIComponent(region)}`, { method: "POST" });
+	invoke("lookup", { name });
 	$("q").value = "";
 };
 renderStatus();
