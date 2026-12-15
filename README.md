@@ -1,10 +1,12 @@
 # wowforeverlfgogo
 
-A private, personal-use modification of LfgBuddy Forever v1.9.7 by Kotz
-(https://www.curseforge.com/wow/addons/lfgbuddy-forever, CurseForge project 1804603).
+LFGogo: a Looking For Group window for WoW: Forever, plus a companion app.
+In game: `/lfgo` (or `/lfgogo`), `/lfgo help` for the commands.
 
-The original is "All rights reserved" (see `LfgBuddyForever/LICENSE`): this repo must stay private.
-Do not push it to a public remote or share the addon.
+LFGogo is our own rewrite of what LfgBuddy Forever v1.9.7 by Kotz does (https://www.curseforge.com/wow/addons/lfgbuddy-forever), written from the behaviour spec in `docs/SPEC.md`.
+The original's code is "All rights reserved", so it is not in this repository and not part of what we ship.
+
+Screens of both, made with the render mock in `tools/preview/`: `docs/screens/original/` and `docs/screens/lfgogo/` (open `index.html` in either).
 
 ## Companion app
 

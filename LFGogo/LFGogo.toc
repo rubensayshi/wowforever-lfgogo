@@ -1,0 +1,27 @@
+## Interface: 16001
+## Title: |cff4fc3f7LFG|r|cffffd100ogo|r
+## Notes: Looking For Group window: search, filter and sort groups and players, list yourself, Who List. Type /lfgo.
+## Author: rubensayshi
+## Version: 0.1.0
+## IconTexture: Interface\Icons\INV_Misc_GroupNeedMore
+## SavedVariables: LFGogoDB
+
+Locale.lua
+Util.lua
+Store.lua
+Activities.lua
+Results.lua
+Social.lua
+Nearby.lua
+Menu.lua
+Skin.lua
+Widgets.lua
+Window.lua
+Finder.lua
+Editor.lua
+WhoTab.lua
+Invite.lua
+Blizzard.lua
+Tour.lua
+Export.lua
+Slash.lua
