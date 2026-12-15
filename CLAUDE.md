@@ -12,13 +12,16 @@ The original addon (with our earlier changes) is in `claude/docs/archive/LfgBudd
 Parts:
 - `LFGogo/`: the addon (Lua, no build step). The client version is in the `.toc` (`## Interface: 16001`).
 - `companion/`: a Tauri v2 desktop app (Rust + the OS webview) that follows the game's log and shows armory lookups.
-- `tools/preview/`: an HTML render mock that loads an addon in a fake client and screenshots scenes (see its README).
+- `preview/`: an interactive browser preview of the addon (Fengari Lua VM + WoW widget look-alike, real textures from a public mirror).
+- `tools/preview/`: a static render mock that screenshots fixed scenes, for side-by-side comparisons (see its README).
 
 ## Commands
 
 Addon: no build, lint or tests. Copy the `LFGogo` folder into the game's `Interface/AddOns`; in game, `/lfgo` (or `/lfgogo`) and `/reload` after changes.
 
-Preview (needs `luajit` and Chrome): `node tools/preview/shoot.mjs LFGogo docs/screens/lfgogo [scene ...]` renders every scene to HTML + PNG; the same with `claude/docs/archive/LfgBuddyForever` (if you have it locally) gives the reference screens in `docs/screens/original/`.
+Interactive preview: `cd preview && npm install && node server.js`, then http://localhost:8765 (the addon's real Lua in the browser, clickable, live reload; `node smoke.js` is a headless check with exit code 1 on a Lua error). See `preview/README.md`.
+
+Screenshot preview (needs `luajit` and Chrome): `node tools/preview/shoot.mjs LFGogo docs/screens/lfgogo [scene ...]` renders every scene to HTML + PNG; the same with `claude/docs/archive/LfgBuddyForever` (if you have it locally) gives the reference screens in `docs/screens/original/`.
 After a UI change, render it and look at the PNGs. `VERBOSE=1` lists undefined globals and methods the mock doesn't know.
 
 Companion, from `companion/` (`npm install` once):

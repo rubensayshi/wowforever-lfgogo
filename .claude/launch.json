@@ -1,0 +1,13 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "addon-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "preview/server.js"
+      ],
+      "port": 8765
+    }
+  ]
+}

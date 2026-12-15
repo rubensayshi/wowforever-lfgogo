@@ -1,0 +1,10 @@
+{
+  "addon": "../LFGogo",
+  "startup": [
+    "/lfgo"
+  ],
+  "locale": "enUS",
+  "textures": true,
+  "textureBranch": "forever",
+  "port": 8765
+}
