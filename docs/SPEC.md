@@ -118,7 +118,7 @@ From top to bottom:
 
 The search bar and the filter bar (3.4) share one framed panel, with a faint line between the search row and the filter rows.
 
-Left to right: **Category** dropdown, **Activity** dropdown, **Search** button, then one status line next to it: "Searching...", "Press any key to update" (green; "Press Search to update" when auto search is off), "Updated 12s ago", ticking every second.
+Left to right: **Category** dropdown, **Activity** dropdown, **Search** button, then one status line next to it: "Searching...", "Press Search to update" (green, only when auto search is off and the results are out of date), "Updated 12s ago", ticking every second.
 Search languages and auto search are set in the settings window (9).
 
 Dropdowns look like the old vanilla dropdown (left/middle/right art, arrow on the right, centred text), or in the flat themes a flat dark box with a thin line and left-aligned text. They open our own menu below them. A second click on the button closes the menu.
@@ -127,7 +127,7 @@ Dropdowns look like the old vanilla dropdown (left/middle/right art, arrow on th
 - Activity menu: "Your listing" (green, only while listed: searches for what you are listed for), "Clear (search all)", a "Show all levels" checkbox (the menu rebuilds at once), a divider, then one checkbox per activity in its difficulty colour with `(lo-hi)` in grey. Text on the button: "All activities", the short name of the single pick, or "N activities selected".
 - Search: needs a category. Searches the picked activities, or all of the category's (level filtered) activities when none is picked, in the languages picked in settings (your own when none is picked). The button greys out for 2 seconds. Starting a search clears the selection and scrolls to the top.
 
-Auto search: the game only allows a search from a key press or click. While the window is open on the Group Finder tab (and the listing editor is closed), any key press searches again, at most every 5 seconds, without swallowing the key. Changing category, activity or language also searches (at most every 3 seconds). Opening the window with the LFG key searches when the last search is 5 seconds old. When a search is not allowed yet, the status says "Press any key to update". In combat the key listener is switched off.
+Auto search: the game only allows a search from a key press or click. While the window is open on the Group Finder tab (and the listing editor is closed), any key press searches again, at most every 5 seconds, without swallowing the key. Changing category, activity or language also searches (at most every 3 seconds). Opening the window with the LFG key searches when the last search is 5 seconds old. The status line does not hint at this; it keeps showing "Updated 12s ago". In combat the key listener is switched off.
 
 ### 3.3 Your listing
 

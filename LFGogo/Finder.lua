@@ -691,9 +691,9 @@ function Finder.Tick()
 	if not f then return end
 	if Res.busy then
 		f.status:SetText(L["Searching..."])
-	elseif Res.stale then
-		local hint = ns.db.autoSearch and L["Press any key to update"] or L["Press Search to update"]
-		f.status:SetText(ns.Color(hint, 0.2, 1, 0.2))
+	elseif Res.stale and not ns.db.autoSearch then
+		-- with auto search on, the next key press updates; no need to say so
+		f.status:SetText(ns.Color(L["Press Search to update"], 0.2, 1, 0.2))
 	elseif Res.gotAt then
 		f.status:SetText(string.format(L["Updated %s ago"], ns.Age(GetTime() - Res.gotAt)))
 	else
